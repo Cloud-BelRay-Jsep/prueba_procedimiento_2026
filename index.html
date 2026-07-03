@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pruebas de Conocimiento PO-PLB</title>
+<style>
+  :root{
+    --bg: #14181c;
+    --panel: #1c2228;
+    --panel-2: #232a31;
+    --line: #313a42;
+    --text: #e7ebee;
+    --text-dim: #9aa7b0;
+    --accent: #f2b705;
+    --accent-dim: #8a6d10;
+    --ok: #3fb27f;
+    --bad: #e0554f;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'IBM Plex Sans', -apple-system, Segoe UI, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height:100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  .topbar{
+    display:flex; align-items:center; justify-content:space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #171c21, #14181c);
+    position: sticky; top:0; z-index: 20;
+  }
+  .brand{
+    display:flex; align-items:center; gap:12px;
+  }
+  .brand-mark{
+    width:34px; height:34px; border-radius:6px;
+    background: repeating-linear-gradient(135deg, var(--accent) 0 6px, #14181c 6px 12px);
+    flex-shrink:0;
+    border: 1px solid var(--accent-dim);
+  }
+  .brand-text .title{ font-weight:700; font-size:15px; letter-spacing:.02em;}
+  .brand-text .sub{ font-family: var(--mono); font-size:11px; color:var(--text-dim); letter-spacing:.05em; text-transform:uppercase;}
+
+  .tabs{ display:flex; gap:4px; }
+  .tab-btn{
+    background:transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:9px 16px; font-family:var(--mono); font-size:12px; letter-spacing:.04em;
+    text-transform:uppercase; cursor:pointer; border-radius:4px; transition: all .15s ease;
+  }
+  .tab-btn:hover{ color:var(--text); border-color:#4a5560; }
+  .tab-btn.active{ background:var(--accent); color:#1a1400; border-color:var(--accent); font-weight:600; }
+
+  .wrap{ max-width: 880px; margin: 0 auto; padding: 32px 20px 80px; }
+  .wrap.wide{ max-width: 1180px; }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .eyebrow{
+    font-family: var(--mono); font-size: 11px; color: var(--accent);
+    letter-spacing: .08em; text-transform: uppercase; margin: 0 0 6px;
+  }
+  h1{ font-size: 22px; margin: 0 0 4px; }
+  h2{ font-size: 17px; margin: 0 0 14px; }
+  p.desc{ color: var(--text-dim); font-size: 13.5px; line-height:1.5; margin: 0 0 20px;}
+
+  label{ display:block; font-size:12px; color:var(--text-dim); margin-bottom:6px; font-family:var(--mono); text-transform:uppercase; letter-spacing:.03em;}
+  input[type=text], select{
+    width:100%; background:var(--panel-2); border:1px solid var(--line); color:var(--text);
+    padding:11px 12px; border-radius:5px; font-size:14px; font-family:var(--sans);
+    margin-bottom:16px;
+  }
+  input[type=text]:focus, select:focus{ outline:2px solid var(--accent); outline-offset:1px; border-color: var(--accent);}
+  .row3{ display:grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width:640px){ .row3{ grid-template-columns: 1fr; } }
+
+  .part-label{
+    font-family: var(--mono); font-size:12px; color: var(--accent);
+    text-transform:uppercase; letter-spacing:.06em; margin: 28px 0 14px;
+    padding-bottom:8px; border-bottom: 1px solid var(--line);
+  }
+  .q-block{ padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .q-block:last-child{ border-bottom:none; }
+  .q-num{ font-family:var(--mono); color:var(--text-dim); font-size:12px; margin-right:6px;}
+  .q-text{ font-size:14.5px; line-height:1.5; margin-bottom:12px; }
+  .q-points{ font-family:var(--mono); font-size:11px; color:var(--text-dim); }
+  .opt{
+    display:flex; align-items:flex-start; gap:10px; padding:9px 10px; border-radius:5px;
+    cursor:pointer; margin-bottom:4px; border:1px solid transparent;
+  }
+  .opt:hover{ background: var(--panel-2); }
+  .opt input{ margin-top:3px; accent-color: var(--accent); flex-shrink:0;}
+  .opt-letter{ font-family:var(--mono); color:var(--accent); font-weight:600; flex-shrink:0; }
+  .opt-text{ font-size:13.5px; line-height:1.4; color: var(--text); }
+
+  button.primary{
+    background: var(--accent); color:#1a1400; border:none; font-weight:700;
+    padding:13px 22px; border-radius:5px; font-size:14px; cursor:pointer;
+    font-family: var(--sans); letter-spacing:.01em;
+  }
+  button.primary:hover{ background:#ffc61a; }
+  button.primary:disabled{ opacity:.4; cursor:not-allowed; }
+  button.ghost{
+    background: transparent; border:1px solid var(--line); color:var(--text-dim);
+    padding:10px 16px; border-radius:5px; font-size:13px; cursor:pointer; font-family:var(--sans);
+  }
+  button.ghost:hover{ color:var(--text); border-color:#4a5560; }
+
+  .result-hero{
+    text-align:center; padding: 36px 20px;
+  }
+  .result-score{ font-family: var(--mono); font-size:56px; font-weight:700; line-height:1;}
+  .result-score.pass{ color: var(--ok); }
+  .result-score.fail{ color: var(--bad); }
+  .result-label{ font-family:var(--mono); font-size:12px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.08em; margin-top:8px;}
+
+  table{ width:100%; border-collapse: collapse; font-size:13px; }
+  th{
+    text-align:left; padding:9px 10px; font-family:var(--mono); font-size:11px;
+    color:var(--text-dim); text-transform:uppercase; letter-spacing:.04em;
+    border-bottom:1px solid var(--line); cursor:pointer; white-space:nowrap;
+  }
+  th:hover{ color: var(--text); }
+  td{ padding:10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  tr:hover td{ background: rgba(255,255,255,.02); }
+  .score-pill{
+    font-family:var(--mono); font-weight:600; padding:3px 9px; border-radius:20px; font-size:12px;
+    display:inline-block;
+  }
+  .score-pill.pass{ background: rgba(63,178,127,.15); color:var(--ok); }
+  .score-pill.fail{ background: rgba(224,85,79,.15); color:var(--bad); }
+
+  .stat-grid{ display:grid; grid-template-columns: repeat(4,1fr); gap:14px; margin-bottom:20px;}
+  @media (max-width:760px){ .stat-grid{ grid-template-columns: repeat(2,1fr);} }
+  .stat-card{ background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:16px;}
+  .stat-num{ font-family:var(--mono); font-size:26px; font-weight:700; }
+  .stat-label{ font-family:var(--mono); font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em; margin-top:4px;}
+
+  .filters{ display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap; align-items:center;}
+  .filters select, .filters input{ margin-bottom:0; width:auto; min-width:180px; }
+
+  .empty-state{ text-align:center; padding: 50px 20px; color: var(--text-dim); }
+  .empty-state .big{ font-size:36px; margin-bottom:10px; }
+
+  .toast{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
+    background: var(--panel-2); border:1px solid var(--line); padding:12px 20px;
+    border-radius:6px; font-size:13px; z-index:100; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    display:none;
+  }
+  .toast.show{ display:block; }
+  .toast.err{ border-color: var(--bad); color: var(--bad); }
+  .toast.ok{ border-color: var(--ok); color: var(--ok); }
+
+  .bar-row{ display:flex; align-items:center; gap:10px; margin-bottom:8px; font-size:12.5px;}
+  .bar-label{ width:210px; flex-shrink:0; font-family:var(--mono); font-size:11.5px; color:var(--text-dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .bar-track{ flex:1; background:var(--panel-2); border-radius:3px; height:10px; overflow:hidden;}
+  .bar-fill{ height:100%; background: var(--accent); border-radius:3px;}
+  .bar-val{ font-family:var(--mono); width:70px; text-align:right; flex-shrink:0; color:var(--text-dim);}
+
+  .loading{ text-align:center; padding:60px 20px; color:var(--text-dim); font-family:var(--mono); font-size:12px;}
+  a.linklike{ color: var(--accent); text-decoration:none; cursor:pointer; }
+  a.linklike:hover{ text-decoration:underline; }
+  .review-badge{ font-family:var(--mono); font-size:11px; padding:2px 7px; border-radius:4px; margin-left:8px;}
+  .review-badge.correct{ background:rgba(63,178,127,.15); color:var(--ok);}
+  .review-badge.wrong{ background:rgba(224,85,79,.15); color:var(--bad);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"></div>
+    <div class="brand-text">
+      <div class="title">Pruebas de Conocimiento</div>
+      <div class="sub">Procedimientos PO-PLB · Personal técnico</div>
+    </div>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabTake" onclick="switchTab('take')">Rendir Prueba</button>
+    <button class="tab-btn" id="tabMy" onclick="switchTab('my')">Mis Resultados</button>
+    <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">Panel Admin</button>
+  </div>
+</div>
+
+<div id="viewTake" class="wrap"></div>
+<div id="viewMy" class="wrap" style="display:none;"></div>
+<div id="viewAdmin" class="wrap wide" style="display:none;"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const TESTS = [{"file": "PO-PLB_1.md", "title": "PO-PLB-01 LUBRICACIÓN AL PUNTO V7", "questions": [{"num": 1, "text": "Durante el llenado de una engrasadora eléctrica inalámbrica y su uso posterior para lubricar rodamientos de un motor eléctrico, ¿qué PUE (Evento Prioritario No Deseado) aplica específicamente según el procedimiento?", "options": {"A": "PUE 12 Caída de personas desde altura", "B": "PUE 21 Interacción no controlada persona-equipo fijo", "C": "PUE 27 Electrocución de persona", "D": "PUE 35 Liberación descontrolada de energía mecánica"}, "correct": "C"}, {"num": 2, "text": "Un punto de lubricación se encuentra dentro de protecciones, cercano a piezas móviles, y por su forma de operación no puede lubricarse con el equipo en marcha (por ejemplo, un acoplamiento mecánico). Según el procedimiento, ¿qué se debe hacer obligatoriamente antes de intervenir dicho punto?", "options": {"A": "Usar únicamente guantes antigolpes y proceder con precaución", "B": "Realizar bloqueo y test de energía cero aplicando el Reglamento de Aislación y Bloqueo de Energías", "C": "Delimitar el área y lubricar con extensión de punto sin detener el equipo", "D": "Solicitar apoyo de un segundo trabajador y lubricar en operación"}, "correct": "B"}, {"num": 3, "text": "¿Qué elemento de protección personal específico, adicional a los EPP básicos, exige el procedimiento para el ingreso a Planta de Cal, destinado a la protección ocular y cutánea ante contacto con cal?", "options": {"A": "Careta facial y guantes antigolpes", "B": "Diphoterine Lis para ojos y Diphoterine Micro para manos y cuerpo", "C": "Lentes fotocromáticos UVA-UVB y bloqueador solar factor +50", "D": "Respirador de medio rostro con filtro P100 únicamente"}, "correct": "B"}, {"num": 4, "text": "Según los controles de riesgo para \"Caída distinto Nivel\", cuando el trabajo en altura requiere que el trabajador se conecte y desconecte para movilizarse, ¿qué tipo de arnés es de uso obligatorio?", "options": {"A": "Arnés tipo paracaídas con doble cola simple, sin amortiguador", "B": "Arnés tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma", "C": "Arnés tipo cinturón con una sola cola de posicionamiento", "D": "Arnés tipo paracaídas con argolla dorsal única y cola corta"}, "correct": "B"}, {"num": 5, "text": "En caso de una emergencia por contacto con cal durante el tránsito por Planta de Cal, ¿cuál es la secuencia correcta de acción establecida en el instructivo?", "options": {"A": "Dar aviso a supervisión, lavar la zona expuesta, desvestirse, consultar al médico", "B": "Colocarse fuera de peligro, desvestirse, lavar la zona expuesta en ducha de emergencia, dar aviso a supervisión y consultar al médico", "C": "Consultar al médico, colocarse fuera de peligro, lavar con Diphoterine, desvestirse", "D": "Desvestirse, dar aviso a supervisión, colocarse fuera de peligro, lavar la zona expuesta"}, "correct": "B"}, {"num": 6, "text": "Según la clasificación de puntos de lubricación del procedimiento, ¿cuál de los siguientes componentes puede lubricarse tanto mediante grasera independiente como mediante aplicación directa de lubricante semi-líquido o líquido?", "options": {"A": "Rodamientos", "B": "Cables", "C": "Sellos", "D": "Juntas universales"}, "correct": "C"}, {"num": 7, "text": "Durante el engrase de un acoplamiento mecánico se identifican dos tapones diametralmente opuestos: uno corresponde a despiche y otro a punto de engrase. En este caso, el tapón de despiche quedó ubicado en la posición inferior del acoplamiento. Según el procedimiento, ¿en qué punto debe instalar la grasera para iniciar el suministro de lubricante?", "options": {"A": "En el punto de engrase, independiente de su posición, porque está diseñado para ese fin", "B": "En el punto que haya quedado más hacia abajo, en este caso el de despiche", "C": "En ambos puntos simultáneamente para asegurar un llenado uniforme", "D": "En el punto superior, para que la grasa antigua salga por el punto inferior"}, "correct": "B"}, {"num": 8, "text": "Un trabajador realiza la re-lubricación programada de un rodamiento mediante grasera independiente (no se trata de lavado de lubricante ni de un acoplamiento mecánico). ¿Cuál es el criterio correcto, según el procedimiento, para dar por concluido el suministro de lubricante?", "options": {"A": "Cuando se advierta la salida de grasa nueva por el punto", "B": "Cuando se haya aplicado la cantidad de lubricante tabulada correspondiente al punto", "C": "Cuando la bomba manual se vacíe completamente", "D": "Cuando transcurran 5 minutos continuos de bombeo"}, "correct": "B"}, {"num": 9, "text": "Antes de aplicar grasa a un rodamiento de motor eléctrico mediante bombeo manual (sin lubricador automático instalado), ¿qué verificación técnica exige el procedimiento para evitar dañar los sellos del rodamiento?", "options": {"A": "Verificar el estado de la válvula relief en el punto de despiche y aplicar una cantidad medida y tabulada de grasa", "B": "Aplicar la mayor cantidad de grasa posible hasta notar resistencia en la bomba", "C": "Retirar el sello del rodamiento antes de bombear para evitar sobrepresión", "D": "Verificar únicamente que el motor esté detenido, sin restricción de cantidad"}, "correct": "A"}, {"num": 10, "text": "Un rodamiento se encuentra expuesto a piezas móviles, no es posible acceder a él de forma segura mientras el equipo opera y tampoco es posible instalar un lubricador monopunto tipo pulsar lube. Según el procedimiento, ¿qué alternativa técnica corresponde aplicar?", "options": {"A": "Lubricar en operación usando guantes antigolpes como única medida de control", "B": "Instalar una extensión del punto de lubricación hacia una zona segura", "C": "Omitir la lubricación de ese punto hasta la próxima detención mayor", "D": "Lubricar el punto utilizando pulverizado con línea de aire permanente"}, "correct": "B"}, {"num": 11, "text": "¿Cuál de las siguientes situaciones, según el procedimiento, obliga a realizar bloqueo y test de energía cero antes de lubricar, incluso si el punto no se encuentra estrictamente dentro de una protección física?", "options": {"A": "Un punto de lubricación ubicado en un harnero, equipo que por su naturaleza no puede accederse en operación", "B": "Un punto de lubricación de una correa transportadora accesible desde una pasarela segura", "C": "Un punto de lubricación de un cable ubicado en el exterior de la maquinaria", "D": "Un punto de lubricación con extensión hacia zona segura y accesible en operación"}, "correct": "A"}, {"num": 12, "text": "Un punto pertenece a un sistema centralizado de lubricación (SCL) y normalmente no requiere intervención manual directa. Según el procedimiento, ¿en qué circunstancias corresponde lubricar manualmente a través del inyector o línea de este sistema?", "options": {"A": "Únicamente durante la puesta en marcha inicial del sistema centralizado", "B": "Cuando se aprecia una lubricación deficiente en el punto o cuando la línea hacia el punto ha sido dañada", "C": "Cada vez que el equipo entra en detención programada, independientemente de su estado", "D": "Solo cuando el trabajador no cuenta con bomba de grasa manual disponible"}, "correct": "B"}, {"num": 13, "text": "Respecto del uso de herramientas de mano descrito en el procedimiento, ¿cuál de las siguientes afirmaciones es correcta?", "options": {"A": "Las llaves ajustables (francesas) deben priorizarse por sobre las llaves combinadas en toda actividad de lubricación", "B": "El uso de llaves tipo stillson debe limitarse a tubos roscados y sus controles deben incluirse en el análisis de riesgo de la tarea", "C": "Las llaves Allen solo se utilizan para el llenado de bombas de grasa", "D": "El uso de llaves ajustables está prohibido en cualquier circunstancia dentro del procedimiento"}, "correct": "B"}, {"num": 14, "text": "Se requiere lubricar un sistema piñón-corona mediante una válvula pulverizadora. Según el procedimiento, ¿qué condiciones de suministro son necesarias para ejecutar esta técnica?", "options": {"A": "Solo una línea de aire comprimido, ya que el lubricante se autoalimenta por gravedad", "B": "Una línea de grasa de transferencia continua (bombeo neumático o eléctrico) y una línea de aire de abastecimiento permanente", "C": "Únicamente una bomba manual de 400 cc conectada directamente a la válvula", "D": "Una línea de grasa por bombeo mecánico manual, sin necesidad de aire comprimido"}, "correct": "B"}, {"num": 15, "text": "Dos trabajadores deben lubricar un acoplamiento mecánico protegido, ubicado a 2,2 metros de altura sobre una plataforma. ¿Qué combinación de controles críticos y requisitos operativos, según el procedimiento, aplica simultáneamente a esta actividad?", "options": {"A": "Solo PUE 12, ya que el acoplamiento no representa riesgo de liberación de energía mecánica", "B": "PUE 12 (caída de personas desde altura), PUE 35 (liberación descontrolada de energía mecánica) con bloqueo y test de energía cero, y un mínimo de dos personas para el retiro de la protección", "C": "Solo PUE 27, porque los acoplamientos mecánicos se energizan eléctricamente", "D": "Ninguno, porque el bloqueo solo aplica a equipos con altura superior a 3 metros"}, "correct": "B"}]}, {"file": "PO-PLB_2.md", "title": "PO-PLB-02 INSPECCIÓN Y CAMBIO DE LUBRICADORES AUTOMÁTICOS V7", "questions": [{"num": 1, "text": "Según el procedimiento, cuando un punto de lubricación se encuentra dentro de protecciones, cercano a piezas móviles, dentro del radio de incidencia de un equipo, o en equipos que por su naturaleza no permiten lubricación operando (ej. acoplamientos mecánicos), ¿qué control crítico debe aplicarse antes de intervenir, asociado al PUE 35?", "options": {"A": "Realizar bloqueo y test de energía cero antes de realizar la actividad", "B": "Utilizar únicamente guantes antigolpes y lentes de seguridad", "C": "Solicitar autorización radial al encargado del área y proceder de inmediato", "D": "Realizar únicamente inspección visual sin necesidad de detener el equipo"}, "correct": "A"}, {"num": 2, "text": "De acuerdo con la tabla de PUE del procedimiento, la desconexión de la línea principal o fitting de descarga (grasa a presión) durante el test de descarga del lubricador está asociada al riesgo de golpe por eyección de fluidos o líneas a presión. ¿A qué PUE corresponde esta actividad?", "options": {"A": "PUE 12 -- Caída de personas desde altura", "B": "PUE 37 -- Liberación descontrolada de energía hidráulica", "C": "PUE 24 -- Interacción no controlada persona-equipo móvil", "D": "PUE 51 -- Exposición a sustancias peligrosas"}, "correct": "B"}, {"num": 3, "text": "Para el ingreso y trabajo dentro de la Planta de Cal, el procedimiento exige un conjunto específico de EPP asociado al riesgo de exposición a cal (quemaduras ácidas o básicas, PUE 51). ¿Cuál de las siguientes combinaciones corresponde a lo indicado en el procedimiento?", "options": {"A": "Careta facial, guantes antigolpes y bota de agua", "B": "FullFace, buzo desechable, guantes de nitrilo, guantes de cabritilla y uso de Diphoterine ocular", "C": "Respirador de medio rostro con filtro P100 y arnés de seguridad tipo paracaídas", "D": "Chaleco salvavidas y guantes de nitrilo desechable únicamente"}, "correct": "B"}, {"num": 4, "text": "Según el procedimiento, para acceder a un punto de lubricación en altura (≥1,8 m), ¿qué control crítico específico debe estar implementado antes de iniciar la actividad, conforme al PUE 12?", "options": {"A": "Contar con SPDC/arnés y anclaje certificado, además de inspección previa y permiso de trabajo en altura", "B": "Usar exclusivamente guantes de cabritilla y calzado de seguridad", "C": "Informar únicamente al encargado del área sin requerir permiso de trabajo", "D": "Aplicar el instructivo de ingreso a espesadores"}, "correct": "A"}, {"num": 5, "text": "El ingreso al centro de espesadores para inspeccionar o cambiar un lubricador automático requiere un EPP específico no exigido en el resto del procedimiento. ¿Cuál es?", "options": {"A": "Buzo contra químicos reforzado", "B": "Chaleco salvavidas, verificando su estado antes de colocarlo y ajustarlo", "C": "Arnés de seguridad tipo paracaídas con cuatro argollas", "D": "Respirador Fullface con filtros mixtos 7093C"}, "correct": "B"}, {"num": 6, "text": "Durante la inspección de un lubricador automático, el trabajador verifica: cuerpo sin daños, conexiones sin soltura, pantalla operativa sin códigos de falla, nivel de lubricante correcto y nivel de batería adecuado. ¿Cuál es el paso correcto a seguir según la secuencia del procedimiento?", "options": {"A": "Proceder directamente al punto 5 \"Realizar pruebas de descarga\", sin necesidad de desconectar el lubricador", "B": "Desconectar el lubricador usado y ejecutar cambio de recarga de todas formas, como medida preventiva", "C": "Conectar un lubricador nuevo completo, dado que ya se cumplió el ciclo de inspección", "D": "Realizar bloqueo y test de energía cero antes de continuar con cualquier otro paso"}, "correct": "A"}, {"num": 7, "text": "Un lubricador Pulsarlube presenta batería baja y nivel de lubricante bajo, sin daños aparentes en el cuerpo y sin códigos de falla no reparables; el modelo permite cambio parcial. ¿Qué acción corresponde según el procedimiento?", "options": {"A": "Cambio completo del lubricador, por seguridad ante cualquier anomalía detectada", "B": "Cambio de recarga (cambio parcial del componente), dado que la causa es bajo nivel de lubricante o batería", "C": "Reprogramar el lubricador sin reemplazar batería ni lubricante", "D": "Retirar el lubricador y dejar el punto sin lubricación hasta la próxima intervención programada"}, "correct": "B"}, {"num": 8, "text": "Un lubricador automático presenta un código de falla no reparable en pantalla, aunque su nivel de batería y de lubricante son correctos y no se observan daños físicos en el cuerpo. ¿Qué determina el procedimiento para este caso?", "options": {"A": "Cambio de recarga, ya que el nivel de batería y lubricante están correctos", "B": "Cambio completo del lubricador, dado que presenta un código de falla no reparable", "C": "Continuar utilizando el lubricador y solo reprogramar sus parámetros", "D": "Realizar limpieza adicional del lubricador antes de decidir el tipo de cambio"}, "correct": "B"}, {"num": 9, "text": "El procedimiento indica realizar un \"test de descarga\" desconectando la línea principal que sale del lubricador durante la etapa de inspección. ¿Para qué tipo de lubricador aplica específicamente esta prueba?", "options": {"A": "Para todos los lubricadores automáticos, sin distinción de marca o modelo", "B": "Para modelos Pulsarlube eléctricos", "C": "Únicamente para lubricadores tipo Perma, mediante verificación del parpadeo en verde", "D": "Solo para lubricadores instalados en puntos que requieren bloqueo"}, "correct": "B"}, {"num": 10, "text": "Se debe intervenir un acoplamiento mecánico lubricado por un lubricador automático. El punto no se encuentra dentro de protecciones ni visiblemente cercano a piezas móviles en movimiento aparente. ¿Corresponde bloqueo y test de energía cero antes de intervenir?", "options": {"A": "No, porque el punto no está dentro de protecciones ni cerca de piezas móviles visibles", "B": "Sí, porque los acoplamientos mecánicos son un ejemplo explícito de puntos que, por su forma de operación, no permiten lubricación con el equipo operando", "C": "No, basta con realizar inspección visual y coordinar con el operador del área", "D": "Sí, pero únicamente si el punto se encuentra además en altura"}, "correct": "B"}, {"num": 11, "text": "En un cambio de recarga de grasa manteniendo el mismo cuerpo del lubricador (cambio parcial), ¿qué acciones son obligatorias según el procedimiento antes de dar por finalizada la actividad?", "options": {"A": "Solo realizar prueba de descarga en el punto", "B": "Solo realizar reseteo y nueva programación del lubricador", "C": "Realizar reseteo y nueva programación del lubricador, y además prueba de descarga en el punto", "D": "Instalar el lubricador ya programado y con testeo previamente realizado, sin pruebas adicionales en terreno"}, "correct": "C"}, {"num": 12, "text": "En la etapa de \"pruebas de descarga\" (punto 5), para lubricadores serie Pulsarlube se realiza un testeo manual con todas las conexiones ya realizadas, considerando que la descarga visible de lubricante ya fue verificada en el punto anterior. ¿Cuál es el objetivo específico de esta prueba final?", "options": {"A": "Verificar nuevamente que el lubricador contiene el lubricante correcto", "B": "Detectar si existen fugas en las líneas una vez conectadas", "C": "Confirmar el nivel de batería del lubricador", "D": "Verificar el estado físico del cuerpo del lubricador"}, "correct": "B"}, {"num": 13, "text": "Para la conexión de una línea de lubricación con conector de 7/16\", el procedimiento establece un criterio sobre el uso de llaves. ¿Cuál es?", "options": {"A": "Priorizar el uso de llaves ajustables (francesas) por su versatilidad en cualquier conexión", "B": "Priorizar el uso de llaves punta corona/combinadas, acotando las llaves ajustables solo a actividades que no requieran control ni fuerza", "C": "Utilizar exclusivamente alicate cortante para evitar daños en la conexión", "D": "Usar indistintamente cualquier llave disponible en la caja de herramientas"}, "correct": "B"}, {"num": 14, "text": "Un lubricador Pulsarlube puede programarse para suministrar el lubricante contenido en su interior en distintos períodos. Según la definición del procedimiento, ¿cuál es el rango correcto?", "options": {"A": "Tres períodos, entre 7 y 90 días, según el modelo", "B": "Seis o más períodos, comprendidos entre 15 días y 12 o 24 meses, según el modelo", "C": "Un único período fijo de 12 meses para todos los modelos", "D": "Doce períodos, entre 1 y 6 meses, sin variación por modelo"}, "correct": "B"}, {"num": 15, "text": "Según el Anexo N°4 \"Identificación de Puntos con lubricadores automáticos\", ¿cuál de los siguientes componentes tiene registrado como punto de lubricación únicamente \"Sellos\", sin rodamientos asociados?", "options": {"A": "Polines", "B": "Ejes de Transmisión", "C": "Trunnion", "D": "Motores Eléctricos"}, "correct": "C"}]}, {"file": "PO-PLB_3.md", "title": "PO-PLB-03 INSPECCIÓN Y CAMBIO DE FILTROS RESPIRADEROS V7", "questions": [{"num": 1, "text": "¿Cuál es el EPP respiratorio exigido en el listado de recursos materiales del procedimiento PO-PLB-03 para la actividad de inspección y cambio de filtros respiraderos?", "options": {"A": "Respirador de medio rostro o rostro completo equipado con filtro Mixto P100", "B": "Respirador desechable N95", "C": "Respirador Fullface con filtro mixto 7093C", "D": "Máscara autónoma de oxígeno"}, "correct": "A"}, {"num": 2, "text": "El filtro respiradero de una unidad hidráulica de una compuerta debe ser desconectado. Según el control asociado a PUE 37, ¿qué se debe realizar antes de retirar el filtro desde el punto de conexión?", "options": {"A": "Despresurizar las líneas y realizar check de energía cero antes de desconectar el filtro", "B": "Retirar el filtro de inmediato para minimizar el tiempo de exposición", "C": "Utilizar únicamente guantes de nitrilo, sin despresurizar la línea", "D": "Aplicar bloqueo solo si el punto se encuentra en altura"}, "correct": "A"}, {"num": 3, "text": "Según el procedimiento, ¿a partir de qué altura de acceso al filtro respiradero se activan los controles críticos de PUE 12, exigiendo SPDC/arnés y anclaje certificado?", "options": {"A": "1,5 m", "B": "1,8 m", "C": "2,0 m", "D": "2,5 m"}, "correct": "B"}, {"num": 4, "text": "Un técnico identifica que el filtro respiradero de un harnero se encuentra dentro de las protecciones y cercano a piezas móviles. Según el procedimiento, ¿qué acción es obligatoria antes de intervenir el componente?", "options": {"A": "Realizar bloqueo y test de energía cero, aplicando el Reglamento de Aislación y Bloqueo de Energías (PNP.DLBSHPLA.1009)", "B": "Retirar únicamente las protecciones y proceder con precaución", "C": "Realizar solo inspección visual, sin necesidad de bloqueo", "D": "Solicitar permiso de trabajo en altura"}, "correct": "A"}, {"num": 5, "text": "Durante el cambio de un filtro respiradero saturado en un componente ubicado en Planta de Cal, ¿qué elementos específicos son parte del control asociado a PUE 51?", "options": {"A": "Uso de FullFace y Diphoterine, además de kit antiderrames conforme al instructivo ILB-06", "B": "Solo guantes de nitrilo desechable", "C": "Careta facial y candado gris exclusivamente", "D": "Arnés de seguridad tipo paracaídas con doble cola"}, "correct": "A"}, {"num": 6, "text": "Un técnico inspecciona un filtro respiradero desecante (silica-gel) instalado en un reductor de velocidad y observa que el color del componente ha cambiado significativamente respecto al color original, sin presentar daño físico visible. Según el procedimiento, ¿qué representa esta condición y cuál es la acción correcta?", "options": {"A": "Indica saturación por humedad del filtro desecante y corresponde evaluar su cambio oportuno", "B": "Es una condición normal del filtro desecante que no requiere ninguna acción adicional", "C": "Indica una falla en el sistema de bombeo del lubricante que requiere purga inmediata del depósito", "D": "Es indicio de contaminación por partículas metálicas que obliga a usar un macho de roscar"}, "correct": "A"}, {"num": 7, "text": "Se está instalando un filtro respiradero nuevo tanto en un depósito de aceite estático (caja de engranajes cerrada) como en una caja vibratoria de un harnero. ¿Cuál es el criterio correcto de ajuste para cada caso según el procedimiento?", "options": {"A": "En el depósito estático se debe evitar el sobreajuste para no dañar los componentes; en la caja vibratoria se debe asegurar un ajuste que no permita ningún escurrimiento de lubricante", "B": "En ambos casos se debe aplicar el mismo criterio de ajuste, sin distinción entre tipo de componente", "C": "En el depósito estático se requiere el máximo ajuste posible; en la caja vibratoria se debe dejar holgado para permitir expansión térmica", "D": "El criterio de ajuste depende únicamente del tipo de llave utilizada, no del tipo de componente"}, "correct": "A"}, {"num": 8, "text": "Durante la limpieza exterior del filtro (paso 2), un técnico determina que el filtro no presenta daños evidentes, cuenta con indicación de saturación visible y se encuentra operativo, y la actividad programada corresponde solo a una inspección. Según el procedimiento, ¿cómo debe proceder?", "options": {"A": "Da por concluida la actividad, sin necesidad de desconectar el filtro", "B": "Debe proceder igualmente al punto 3 para desconectar y verificar internamente el filtro", "C": "Debe instalar un filtro nuevo como medida preventiva", "D": "Debe solicitar bloqueo y test de energía cero antes de finalizar la actividad"}, "correct": "A"}, {"num": 9, "text": "El punto de conexión del filtro respiradero corresponde a un adaptador de tubo roscado, de difícil acceso, que requiere control de la fuerza aplicada durante su manipulación. ¿Qué herramienta es la más adecuada según el procedimiento y qué consideración adicional debe incluirse?", "options": {"A": "Llave tipo stillson, incluyendo su control y resguardos en el análisis de riesgo de la tarea", "B": "Llave ajustable (francesa), ya que este tipo de actividad no requiere control ni fuerza", "C": "Llave punta corona de 3/4\", sin necesidad de análisis de riesgo adicional", "D": "Extractor hidráulico, por ser la única herramienta permitida para roscas"}, "correct": "A"}, {"num": 10, "text": "Se debe retirar un filtro respiradero conectado a una línea de una unidad hidráulica presurizada de una compuerta. ¿Cuál es el riesgo específico y el control aplicable, distinto del riesgo de atrapamiento mecánico por piezas móviles?", "options": {"A": "PUE 37, Liberación descontrolada de energía hidráulica; requiere despresurización de líneas y check de energía cero antes de desconectar el filtro", "B": "PUE 35, Liberación descontrolada de energía mecánica; requiere bloqueo y test de energía cero de piezas móviles", "C": "PUE 34, Atrapamiento de personas por sistemas móviles; requiere retiro de protecciones", "D": "PUE 24, Interacción no controlada persona-equipo móvil; requiere segregación del área"}, "correct": "A"}, {"num": 11, "text": "Un depósito de lubricante presenta variaciones importantes de temperatura durante la operación, generando expansión y contracción del fluido. Según la definición del procedimiento, un filtro respiradero estándar (no desecante) cumple esta función mediante:", "options": {"A": "Permitir que el aire entre y salga libremente, compensando la expansión o contracción del lubricante", "B": "Absorber la humedad del aire mediante componentes de sílica-gel", "C": "Filtrar partículas metálicas generadas por el desgaste interno de engranajes", "D": "Regular la presión interna mediante una válvula de alivio calibrada"}, "correct": "A"}, {"num": 12, "text": "Tras retirar el filtro respiradero y realizar la inspección correspondiente, el técnico determina que reinstalará el mismo filtro por no presentar anomalías. Según el procedimiento, ¿qué acciones son obligatorias antes de reinstalarlo y qué corresponde hacer a continuación?", "options": {"A": "Realizar limpieza profunda rociando con agua, cambiar el teflón del punto de conexión cuando aplique según el tipo de acople, y proceder al punto 5 si las pruebas resultan satisfactorias", "B": "Instalar directamente el mismo filtro sin limpieza adicional y proceder igualmente al punto 4 para verificar el sello", "C": "Descartar el filtro de forma obligatoria y solicitar uno nuevo bajo cualquier circunstancia", "D": "Aplicar únicamente bloqueo y test de energía cero, sin necesidad de limpieza adicional"}, "correct": "A"}, {"num": 13, "text": "Según el paso \"Desconectar filtro respiradero\" del procedimiento, ¿en qué condición corresponde ejecutar el punto 4 (instalación de filtro nuevo) en lugar de continuar directamente al punto 5 (limpieza)?", "options": {"A": "Cuando durante la inspección del filtro retirado se evidencia alguna anomalía, correspondiendo el cambio del filtro", "B": "Cuando el punto de trabajo se encuentra en altura igual o superior a 1,8 m", "C": "Cuando el filtro se encuentra ubicado dentro de Planta de Cal", "D": "Siempre, independientemente del estado del filtro retirado, como práctica preventiva estándar"}, "correct": "A"}, {"num": 14, "text": "Se debe seleccionar un filtro respiradero de reemplazo para el depósito de lubricante de una unidad hidráulica. Según el procedimiento, ¿qué criterios técnicos determinan la especificación del filtro a utilizar?", "options": {"A": "Capacidad del depósito de lubricante, sistema de bombeo y entorno de la instalación", "B": "Únicamente el grado de decoloración visible que presentaba el filtro anterior", "C": "Exclusivamente la medida de la llave punta corona disponible en la caja de herramientas", "D": "El tipo de guante de protección utilizado durante la instalación"}, "correct": "A"}, {"num": 15, "text": "Un técnico retira el filtro respiradero de un depósito de aceite y, mientras traslada herramientas antes de tener listo el filtro nuevo, deja momentáneamente abierto el punto de conexión. ¿Qué establece el procedimiento respecto de esta práctica?", "options": {"A": "Es incorrecta; el punto de conexión debe cubrirse inmediatamente tras el retiro para evitar el ingreso de contaminación, y solo debe descubrirse justo antes de instalar el filtro nuevo", "B": "Es aceptable siempre que el traslado de herramientas no exceda unos minutos", "C": "Es aceptable solo si el depósito se encuentra en Planta de Cal", "D": "Es incorrecta únicamente si el componente es una caja vibratoria; en depósitos estáticos no es necesario cubrir el punto"}, "correct": "A"}]}, {"file": "PO-PLB_4.md", "title": "PO-PLB-04 CAMBIO DE ACEITE V7", "questions": [{"num": 1, "text": "Para el cambio de aceite en sistemas de lubricación de molinos, ¿qué componente se debe bloquear eléctricamente según el procedimiento, y cuál es la razón técnica de este control crítico?", "options": {"A": "El motor principal del molino, porque tiene incidencia directa en el movimiento del equipo.", "B": "Las bombas del sistema de lubricación, porque su bloqueo inhabilita la partida del sistema de lubricación y, por lo tanto, la partida del equipo.", "C": "El sistema de control DCS, porque desde ahí se emiten las señales de partida del molino.", "D": "El breaker general de la sala eléctrica, porque alimenta a todos los equipos de la planta."}, "correct": "B"}, {"num": 2, "text": "Además del bloqueo de las bombas, ¿qué otro control crítico exige el procedimiento antes de iniciar los trabajos en estanques que cuentan con sistema de acondicionamiento de temperatura del aceite?", "options": {"A": "Purgar el sistema de aire comprimido asociado.", "B": "Bloqueo eléctrico de los calentadores (heaters).", "C": "Vaciar completamente el estanque de reserva de aceite nuevo.", "D": "Aislar la línea de agua de enfriamiento del sistema."}, "correct": "B"}, {"num": 3, "text": "Según la tabla de PUEs del procedimiento, la apertura de válvulas, el retiro de tapones y la conexión de líneas de succión y drenaje de aceite están asociados directamente a:", "options": {"A": "PUE 12 - Caída de personas desde altura.", "B": "PUE 34 - Atrapamiento de personas por sistemas móviles de equipos.", "C": "PUE 37 - Liberación descontrolada de energía hidráulica o fluidos presurizados.", "D": "PUE 27 - Contacto con energía eléctrica (electrocución)."}, "correct": "C"}, {"num": 4, "text": "Según el listado de EPP del procedimiento, ¿en qué situación corresponde utilizar buzo contra químicos reforzado en lugar del buzo desechable estándar?", "options": {"A": "En cualquier actividad de cambio de aceite, sin excepción.", "B": "Únicamente para el ingreso a Planta de Cal.", "C": "Para tareas con mayor exposición a contacto con lubricante.", "D": "Únicamente cuando la actividad se realiza en altura física."}, "correct": "C"}, {"num": 5, "text": "De acuerdo con el listado de EPP del procedimiento, ¿cómo debe utilizarse el guante de nitrilo desechable?", "options": {"A": "Como único guante durante toda la actividad de cambio de aceite.", "B": "Bajo otro guante de mayor protección, según las labores a realizar.", "C": "Exclusivamente para el traslado de herramientas hacia el punto de trabajo.", "D": "En reemplazo permanente del guante de cabritilla en cualquier actividad."}, "correct": "B"}, {"num": 6, "text": "Debe drenar el aceite usado de un reductor de velocidad cuya capacidad es de 60 litros. Las condiciones de acceso y traslado hacen más práctico usar un único recipiente de mayor capacidad que movilizar varios bidones de 20 litros. Según el procedimiento, ¿qué método de drenado corresponde aplicar y con qué justificación técnica?", "options": {"A": "Drenado con asistencia de bombeo, porque todo volumen superior a 20 litros requiere bombeo obligatoriamente.", "B": "Drenado por gravedad, ya que el volumen puede llegar hasta 100 litros cuando las condiciones de acceso justifican usar un recipiente único en lugar de múltiples bidones de 20 litros.", "C": "Drenado por gravedad, pero limitado estrictamente a 20 litros, fraccionando la operación en al menos 3 recipientes.", "D": "Llenado por gravedad, ya que el criterio de volumen es el mismo tanto para drenado como para llenado."}, "correct": "B"}, {"num": 7, "text": "Un reductor de velocidad tiene una capacidad total de 50 litros. Según el criterio de control de nivel del procedimiento, ¿cuál es la secuencia correcta de llenado?", "options": {"A": "Aplicar el 100% del volumen de una sola vez y verificar el nivel al final mediante varilla.", "B": "Aplicar de forma directa hasta un máximo de 80% de la capacidad (es decir, al menos un 20% menos del total) y luego completar lentamente el porcentaje restante controlando por varilla o mirilla de nivel hasta lograr el nivel requerido.", "C": "Aplicar de forma directa el 80% de la capacidad y completar el 20% restante de manera rápida y sin control instrumental adicional.", "D": "Aplicar primero el 20% controlando por varilla y luego verter el 80% restante de manera continua y rápida."}, "correct": "B"}, {"num": 8, "text": "Se está llenando el estanque de aceite del sistema de lubricación de un molino, controlando el nivel por mirilla. Según el procedimiento, ¿en qué punto del proceso corresponde reducir la velocidad de trasvasije?", "options": {"A": "Al alcanzar 1/5 del nivel de mirilla (20%).", "B": "Al alcanzar 4/5 del nivel de mirilla (80%).", "C": "Solo al alcanzar el 100% del nivel de mirilla.", "D": "La velocidad debe mantenerse constante durante todo el proceso, sin reducción."}, "correct": "B"}, {"num": 9, "text": "Para el lavado parcial interior de un reductor de velocidad o descanso, previo al llenado definitivo, el procedimiento indica aplicar lubricante nuevo en una cantidad mínima de:", "options": {"A": "20% de la capacidad del componente, dejando drenar de inmediato.", "B": "35% de la capacidad del componente, dejando drenar.", "C": "50% de la capacidad del componente, dejando reposar 24 horas antes de drenar.", "D": "100% de la capacidad del componente, reemplazando por completo el volumen de lavado."}, "correct": "B"}, {"num": 10, "text": "Un supervisor solicita realizar el cambio completo de los filtros de un sistema de lubricación como actividad independiente (no en conjunto con el cambio de aceite), estando el sistema actualmente en operación. Según el procedimiento, ¿cuál es la acción correcta?", "options": {"A": "Cambiar directamente sobre la línea en operación, sin bloqueo, siempre que se use EPP adecuado.", "B": "Cambiar solo la línea stand by, previa verificación de energía cero en dicha línea, sin necesidad de bloquear las bombas.", "C": "Bloquear las bombas de lubricación, ya que se trata de un cambio de filtros completo realizado como actividad específica.", "D": "Detener y apagar únicamente la unidad de microfiltrado, dejando el resto del sistema operando con normalidad."}, "correct": "C"}, {"num": 11, "text": "Si la actividad a realizar corresponde exclusivamente al cambio de filtros de un sistema de microfiltrado, ¿qué exige el procedimiento?", "options": {"A": "Bloquear las bombas de lubricación del sistema principal.", "B": "Detener y apagar el equipo de microfiltrado.", "C": "Verificar únicamente energía cero en la línea stand by.", "D": "No se requiere bloqueo, basta con cerrar las válvulas de despiche."}, "correct": "B"}, {"num": 12, "text": "Un trabajador conecta directamente las líneas de succión al equipo de bombeo, sin revisar previamente el estado del equipo ni de las líneas y conexiones, y sin realizar pruebas en vacío, procediendo de inmediato a abrir la válvula de drenado. ¿Qué paso del procedimiento fue omitido incorrectamente?", "options": {"A": "Revisar estado del equipo a utilizar, revisar estado de líneas y conexiones y realizar pruebas en vacío antes de realizar las conexiones y abrir la válvula.", "B": "La instalación de los tapones de drenado con teflón.", "C": "El registro fotográfico de la actividad en GESLUB.", "D": "La aplicación del Estándar de trabajos cruzados."}, "correct": "A"}, {"num": 13, "text": "Durante el cambio de filtros de un portafiltro presurizado, antes de soltar las abrazaderas o pernos de la tapa superior, ¿qué secuencia de acciones exige el procedimiento y por qué?", "options": {"A": "Retirar directamente los filtros usados, ya que esto agiliza el proceso y no requiere pasos previos.", "B": "Abrir primero las válvulas de despiche superiores para eliminar presión interna del componente, y luego abrir las válvulas de drenado del portafiltro.", "C": "Instalar de inmediato los filtros nuevos para minimizar el tiempo de exposición del sistema abierto.", "D": "Bloquear eléctricamente las bombas de lubricación, paso que reemplaza la necesidad de despresurizar el portafiltro."}, "correct": "B"}, {"num": 14, "text": "Durante un drenado por gravedad, el recipiente que recibe el aceite usado alcanza su capacidad máxima y debe cambiarse por uno nuevo. Según el procedimiento, ¿qué acción técnica corresponde realizar antes de retirar el recipiente?", "options": {"A": "Continuar el drenado sin detenerlo, aprovechando el flujo por gravedad para no perder tiempo.", "B": "Detener el drenado mediante cierre de válvula o instalación de tapón antes de realizar el cambio de recipiente.", "C": "Solicitar apoyo de un compañero para sostener el nuevo recipiente bajo el flujo continuo sin detener el drenado.", "D": "Aplicar bloqueo eléctrico de bombas, aun cuando el drenado sea por gravedad y no existan bombas involucradas en la operación."}, "correct": "B"}, {"num": 15, "text": "Para puntos de bajo volumen de aceite que requieren asistencia de trasvasije, ¿qué sistema recomienda específicamente el procedimiento?", "options": {"A": "Sistemas cerrados de bombeo manual.", "B": "Bombas eléctricas de gran capacidad con contador de litros digital.", "C": "Líneas directas instaladas de forma permanente entre el punto de drenado y el depósito de aceite usado.", "D": "Bombas neumáticas de alto caudal destinadas a sistemas sobre 1000 litros."}, "correct": "A"}]}, {"file": "PO8614_1.md", "title": "PO-PLB-05 INSPECCIÓN SISTEMAS CENTRALIZADOS DE LUBRICACIÓN (SCL) V7", "questions": [{"num": 1, "text": "Un trabajador debe inspeccionar un inyector ubicado a 2,2 m de altura, próximo a piezas móviles y dentro de una protección que deberá retirar. ¿Qué par de controles críticos PUE debe aplicar obligatoriamente antes de retirar la protección e intervenir el punto?", "options": {"A": "PUE 12 y PUE 35", "B": "PUE 24 y PUE 37", "C": "PUE 12 y PUE 51", "D": "PUE 21 y PUE 27"}, "correct": "A"}, {"num": 2, "text": "Según el procedimiento, ¿qué elemento de protección personal es de uso obligatorio cuando el trabajo en altura requiere que el trabajador se conecte y desconecte para movilizarse?", "options": {"A": "Arnés tipo paracaídas con doble cola simple, sin amortiguador", "B": "Arnés de seguridad tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma", "C": "Arnés tipo cinturón con una sola cola", "D": "Sistema de retención sin amortiguador de caídas"}, "correct": "B"}, {"num": 3, "text": "Antes de intervenir una línea o bomba de un SCL que se encuentra presurizado, ¿qué control exige el procedimiento para prevenir la liberación descontrolada de energía hidráulica (PUE 37)?", "options": {"A": "Utilizar únicamente guantes de nitrilo y lentes de seguridad", "B": "Despresurizar las líneas del sistema antes de intervenir, realizar check de energía cero y verificar fugas", "C": "Bloquear eléctricamente la bomba y esperar 30 minutos como única medida", "D": "Aplicar exclusivamente el instructivo ILB-05 de uso de herramientas de mano"}, "correct": "B"}, {"num": 4, "text": "Durante el cambio de tambor de lubricante en Planta de Cal, ¿qué combinación de EPP específicos exige el procedimiento frente al riesgo de exposición a cal (PUE 51)?", "options": {"A": "Buzo desechable, guantes de nitrilo desechable y guantes de cabritilla, con uso de FullFace y Diphoterine ocular", "B": "Solo lentes de seguridad y calzado de seguridad", "C": "Respirador P100 y chaleco reflectante únicamente", "D": "Arnés de seguridad tipo paracaídas y barbiquejo"}, "correct": "A"}, {"num": 5, "text": "Para el riesgo \"Aprisionamiento de manos por tapas de los filtros SCL\", el procedimiento indica que se debe:", "options": {"A": "Usar exclusivamente guantes de cabritilla", "B": "Utilizar guantes de acuerdo al protocolo de mano de AALB y coordinar maniobras cuando participen dos o más trabajadores", "C": "Retirar los guantes para tener mejor sensibilidad táctil", "D": "Aplicar únicamente bloqueo LOTO, sin requerir EPP adicional"}, "correct": "B"}, {"num": 6, "text": "Un SCL de línea simple con alimentación neumática ejecuta el ciclo, pero no alcanza la presión de corte esperada. Se verifica que no hay fugas visibles en líneas principales y el nivel de lubricante es adecuado. ¿Cuál es la causa más probable y la acción de ajuste correspondiente según el procedimiento?", "options": {"A": "Obstrucción del bloque progresivo; se corrige liberando el distribuidor", "B": "Válvula reversora dañada; se corrige reemplazando la válvula", "C": "Presión incorrecta en la línea de aire; se ajusta mediante el regulador FRL", "D": "Falla del contador de ciclos; se corrige reprogramando el PLC"}, "correct": "C"}, {"num": 7, "text": "Se detecta acumulación excesiva de lubricante en un punto específico de un sistema de línea simple, mientras que el sistema en general no logra levantar la presión de trabajo. ¿Qué componente debe sospecharse como causa principal según el procedimiento?", "options": {"A": "Switch de presión desregulado", "B": "Inyector con fuga interna", "C": "Válvula reversora en mal estado", "D": "Bloque progresivo obstruido"}, "correct": "B"}, {"num": 8, "text": "En una prueba operativa el sistema levanta presión correctamente pero nunca finaliza el ciclo de lubricación. ¿Cuáles son las causas que el procedimiento asocia específicamente a esta falla?", "options": {"A": "Fuga interna en la válvula DM", "B": "Falla en cables, switch de presión, controlador o válvula solenoide", "C": "Bajo nivel de lubricante en el depósito", "D": "Obstrucción del bloque progresivo"}, "correct": "B"}, {"num": 9, "text": "Respecto a los sistemas de dosificación del SCL, ¿cuál de las siguientes afirmaciones es correcta según el procedimiento?", "options": {"A": "El bloque progresivo permite modificar el caudal por punto de engrase intercambiando las secciones del distribuidor, mientras que la válvula DM descarga entre 2,95 cc y 13,11 cc por ciclo en sistemas de doble línea", "B": "El inyector FL-32 se utiliza exclusivamente en sistemas de doble línea", "C": "La válvula reversora es el componente que dosifica el lubricante en los sistemas de bloques progresivos", "D": "El contador de ciclos en los sistemas de doble línea cuenta las descargas del bloque progresivo"}, "correct": "A"}, {"num": 10, "text": "Durante una prueba manual se observa que el switch de presión no envía señal de corte y la válvula de venteo permanece activada de forma permanente. ¿A qué categoría de falla corresponde este comportamiento según el procedimiento?", "options": {"A": "Sistema no levanta presión", "B": "Sistema levanta presión, pero no corta", "C": "Sistema no libera presión", "D": "Falla u obstrucción de bloques en sistema progresivo"}, "correct": "C"}, {"num": 11, "text": "Un equipo cuenta con un FRL instalado en su línea de alimentación. ¿Cuál es la función correcta de este componente dentro del SCL?", "options": {"A": "Filtrar, regular la presión de aire y lubricar los componentes móviles de bombas o válvulas en sistemas de alimentación neumática", "B": "Filtrar el lubricante antes de su ingreso a los inyectores en sistemas de línea simple", "C": "Regular la presión de corte del sistema mediante un transductor", "D": "Dosificar el lubricante hacia el bloque progresivo"}, "correct": "A"}, {"num": 12, "text": "Durante la inspección de un SCL con el equipo energizado se detecta una fuga de lubricante en una zona de proyección de partículas de la estación de bombeo. ¿Cuál es la acción correcta según el procedimiento?", "options": {"A": "Continuar con la inspección visual normal y registrar la fuga en Geslub al finalizar la actividad", "B": "No realizar ninguna actividad mientras no se detenga el sistema centralizado, inspeccionar el punto de fuga, analizar causas y corregir", "C": "Aplicar directamente el procedimiento PLB-06 sin detener el sistema", "D": "Realizar un pulso manual adicional para confirmar la fuga antes de tomar acciones"}, "correct": "B"}, {"num": 13, "text": "Un punto del SCL se encuentra dentro de protecciones y cercano a piezas móviles, pero es posible observar desde el exterior el estado del lubricante con el equipo operando. Según la tabla de actividades por condición del equipo, ¿qué actividad es válida realizar sin bloquear el equipo?", "options": {"A": "Inspección visual desde el exterior o puntos de libre acceso del estado del punto lubricado", "B": "Cambio de componentes en la zona restringida", "C": "Inspección de estado de mangueras matrices y líneas secundarias entre partes móviles", "D": "Retiro de protecciones para acceder directamente al punto"}, "correct": "A"}, {"num": 14, "text": "Respecto a la alimentación de los sistemas centralizados de línea simple, ¿cuál de las siguientes combinaciones bomba-válvula es correcta según el procedimiento?", "options": {"A": "Alimentación hidráulica: bomba de lubricación hidráulica y válvula de venteo de activación eléctrica o hidráulica", "B": "Alimentación neumática: bomba de lubricación eléctrica y válvula de venteo neumática", "C": "Alimentación eléctrica: bomba de lubricación neumática y válvula de activación eléctrica", "D": "Alimentación hidráulica: bomba de lubricación eléctrica y válvula de venteo neumática"}, "correct": "A"}, {"num": 15, "text": "En un sistema de bloques progresivos se realiza un ciclo manual y se observa que el contador de ciclos no registra avance en la descarga, aunque la bomba funciona y no hay fugas visibles en las líneas principales. ¿Cuál es el diagnóstico más específico según el procedimiento?", "options": {"A": "Sistema no levanta presión por baja eficiencia de la bomba", "B": "Falla u obstrucción de bloques en sistemas de bloques progresivos", "C": "Falla en la válvula reversora", "D": "Sistema no libera presión por falla en el switch de presión"}, "correct": "B"}]}, {"file": "PO61F9_1.md", "title": "PO-PLB-06 CAMBIO DE COMPONENTES V7", "questions": [{"num": 1, "text": "Según el procedimiento, ¿a partir de qué altura de acceso a un componente se exige el uso de SPDC/arnés con anclaje certificado, en aplicación de los controles del PUE 12?", "options": {"A": "1,5 m", "B": "1,8 m", "C": "2,0 m", "D": "2,5 m"}, "correct": "B"}, {"num": 2, "text": "Un trabajador debe acceder a un punto en altura ubicado próximo a una pieza móvil, al interior de las protecciones de un equipo. Según el procedimiento, ¿qué control crítico adicional debe aplicar antes de intervenir, en relación al PUE 34?", "options": {"A": "Uso de careta facial", "B": "Bloqueo y test de energía cero del sistema móvil", "C": "Uso de arnés tipo paracaídas con doble cola", "D": "Delimitación del área con conos"}, "correct": "B"}, {"num": 3, "text": "Además del respirador Fullface con filtros mixtos, ¿cuál de los siguientes elementos de protección personal es exigido específicamente para el ingreso a Planta de Cal según el instructivo asociado al procedimiento?", "options": {"A": "Diphoterine (ojos y cuerpo)", "B": "Arnés de seguridad tipo paracaídas", "C": "Chaleco salvavidas", "D": "Barbiquejo operativo"}, "correct": "A"}, {"num": 4, "text": "Según los recursos materiales definidos en el procedimiento, ¿cómo debe utilizarse el guante de nitrilo desechable cuando la labor requiere mayor protección?", "options": {"A": "Se usa sobre el guante de cabritilla, nunca debajo", "B": "Debe utilizarse bajo otro guante de mayor protección según las labores a realizar", "C": "Reemplaza directamente al guante antigolpes en todas las tareas", "D": "Solo se utiliza en tareas de limpieza con solvente, sin combinar con otros guantes"}, "correct": "B"}, {"num": 5, "text": "Antes de desconectar líneas de un componente hidráulico, ¿qué control crítico exige el procedimiento en aplicación del PUE 37?", "options": {"A": "Verificar oxígeno, LEL y gases peligrosos", "B": "Despresurizar las líneas y realizar check de energía cero", "C": "Colocarse el chaleco salvavidas", "D": "Verificar el barbiquejo del casco de seguridad"}, "correct": "B"}, {"num": 6, "text": "Se debe cambiar el divisor de flujo de un sistema de lubricación por recirculación de aceite de un molino. El componente se encuentra dentro del radio de incidencia del equipo y el molino cuenta con sistema de inching (giro lento). Según el ejemplo explícito del procedimiento, ¿qué bloqueos se requieren como mínimo para ejecutar esta actividad?", "options": {"A": "Solo bloqueo del molino", "B": "Bloqueo de bombas de lubricación y del molino", "C": "Bloqueo de bombas de lubricación, del molino e inching drive", "D": "Solo desactivación del sistema, sin bloqueo físico"}, "correct": "C"}, {"num": 7, "text": "Una electroválvula de un sistema centralizado de lubricación (SCL) está ubicada en la estación de bombeo, fuera del radio de incidencia del equipo. Según el procedimiento, ¿qué nivel de control de energía corresponde aplicar para su cambio?", "options": {"A": "Bloqueo total del equipo y test de energía cero", "B": "Solo desactivación del SCL", "C": "Bloqueo parcial más bloqueo adicional del equipo", "D": "No se requiere ningún control, solo uso de EPP"}, "correct": "B"}, {"num": 8, "text": "En un sistema de lubricación por recirculación de aceite se debe reemplazar un enfriador de aceite que actúa como elemento de respaldo (stand-by) del sistema. ¿Qué tipo de bloqueo y test de energía cero corresponde según el procedimiento?", "options": {"A": "Bloqueo y test de energía cero parcial", "B": "Bloqueo y test de energía cero total", "C": "Solo desactivación del sistema, sin test de energía cero", "D": "No requiere bloqueo, basta con cerrar las válvulas"}, "correct": "A"}, {"num": 9, "text": "Un trabajador debe reemplazar el tambor de grasa de un sistema centralizado de lubricación. Según lo indicado en \"componentes específicos\" del procedimiento, ¿a qué documento debe remitirse en lugar de ejecutar la actividad íntegramente bajo el PO-PLB-06?", "options": {"A": "PLB-02: Inspección y cambio de lubricadores automáticos", "B": "PLB-03: Inspección y cambio de filtros respiraderos", "C": "PLB-04: Cambio de aceite", "D": "PLB-05: Inspección SCL"}, "correct": "D"}, {"num": 10, "text": "Durante la desconexión de líneas de un componente de un sistema de recirculación de aceite, un trabajador retira una línea sin haber cerrado previamente las válvulas en línea al componente. ¿Cuál es la consecuencia técnica directa de esta desviación respecto de lo establecido en el procedimiento?", "options": {"A": "Aumenta el riesgo de golpe por uso de herramientas inadecuadas", "B": "Se libera un mayor volumen de lubricante residual en la línea, incrementando el riesgo de derrame y contacto", "C": "Se pierde la garantía del componente que se está retirando", "D": "Se incumple únicamente el registro posterior en la plataforma Geslub"}, "correct": "B"}, {"num": 11, "text": "Un supervisor observa que un trabajador utiliza una llave francesa (ajustable) para ajustar con fuerza una conexión roscada de una línea de lubricante. Según el procedimiento, ¿qué corresponde señalar?", "options": {"A": "Es correcto, las llaves francesas son de uso preferente para conexiones que requieren fuerza", "B": "Debe reemplazarse por una llave stillson, que otorga mayor torque en cualquier conexión", "C": "El uso de llaves ajustables debe acotarse a actividades específicas que no requieran control o fuerza, priorizando el uso de llaves combinadas", "D": "Las llaves ajustables solo están autorizadas para trabajar con machos de roscar NPT"}, "correct": "C"}, {"num": 12, "text": "Se debe conectar un componente nuevo que posee conexiones roscadas con teflón y que además requiere contener aceite en su interior. Según la secuencia técnica del procedimiento, ¿cuál es el orden correcto de acciones previo a la puesta en operación?", "options": {"A": "Instalar teflón nuevo sobre el usado sin retirarlo, y rellenar aceite después de conectar las líneas", "B": "Retirar el teflón usado, instalar teflón nuevo y, si es necesario, rellenar aceite antes de instalar las líneas", "C": "Rellenar aceite antes de instalar el teflón, sin retirar el teflón previo", "D": "No es necesario retirar el teflón previo si el componente es nuevo de fábrica"}, "correct": "B"}, {"num": 13, "text": "Finalizado el montaje y la conexión del componente, un trabajador pone en operación el sistema y permanece cerca del componente para detectar fugas de manera más rápida. ¿Qué desviación comete respecto de lo establecido en el procedimiento para la etapa de pruebas del sistema?", "options": {"A": "Ninguna, es la práctica recomendada para detectar fugas oportunamente", "B": "Debe observar de manera distante, en ubicación segura y fuera de toda línea de fuego, no permanecer cerca del componente", "C": "Debe normalizar las válvulas después de poner en operación el sistema, no antes", "D": "Debe esperar la autorización del Ingeniero en Confiabilidad antes de poner en marcha el sistema"}, "correct": "B"}, {"num": 14, "text": "Respecto de los componentes de un sistema centralizado de lubricación (SCL), ¿cuál de las siguientes afirmaciones es técnicamente correcta según el procedimiento?", "options": {"A": "Todos los componentes de un SCL requieren siempre bloqueo total del equipo, independiente de su ubicación", "B": "Los dosificadores, válvulas o líneas dentro del radio de incidencia del equipo, o cercanos a piezas móviles, requieren bloqueo del equipo; otros componentes fuera de ese radio, como los de la estación de bombeo, pueden cambiarse solo con desactivación del SCL", "C": "Todos los componentes de un SCL solo requieren desactivación del SCL, nunca bloqueo del equipo", "D": "El bloqueo del equipo únicamente aplica para el cambio de inyectores de lubricación"}, "correct": "B"}, {"num": 15, "text": "Se debe desmontar un componente de mayor tamaño y peso, ubicado en un espacio de acceso restringido, que presenta residuos de lubricante en su superficie. Según el procedimiento, ¿cuál es el orden técnico correcto de las acciones antes de disponerlo en su ubicación provisional?", "options": {"A": "Retirar los acoplamientos mecánicos, luego identificar los puntos de sujeción y después definir el plan de retiro", "B": "Identificar los puntos de sujeción, definir el plan de retiro evaluando espacios y circuito de movimiento, retirar los elementos de fijación, realizar limpieza de la contaminación que genera riesgo de resbalamiento, retirar acoplamientos y desmontar con apoyo mecánico de izaje", "C": "Desmontar directamente con apoyo mecánico de izaje sin definir un plan de retiro, priorizando la rapidez por el tamaño del componente", "D": "Instalar tapones en el componente antes de retirar los elementos de fijación"}, "correct": "B"}]}, {"file": "PO2D09_1.md", "title": "PO-PLB-07 MEDICIÓN Y TOMA DE PARÁMETROS V7", "questions": [{"num": 1, "text": "Según la tabla de PUE del procedimiento, para el acceso a puntos de medición ubicados en altura (≥1,8 m), tales como manómetros o termómetros en puntos elevados, ¿qué controles críticos deben aplicarse conforme al PUE 12?", "options": {"A": "Uso de SPDC/arnés y anclaje certificado, permiso de trabajo en altura y aplicación de ILB-03 y PNP.DLBSHPLA.1093", "B": "Bloqueo y test de energía cero, aplicando el PNP.DLBSHPLA.1009", "C": "Segregación del área y coordinación de trabajos cruzados según PNP.DLBSHPLA.1128", "D": "Uso de kit antiderrames y HDS del producto según ILB-06"}, "correct": "A"}, {"num": 2, "text": "Durante la instalación de un manómetro externo en una línea o sistema presurizado (PUE 37 -- Liberación Descontrolada de Energía Hidráulica), ¿cuál es la verificación que se debe realizar antes de conectar el instrumento para evitar golpe por eyección de fluidos?", "options": {"A": "Verificar/despresurizar la línea y realizar check de energía cero antes de conectar", "B": "Solicitar autorización radial al encargado del área", "C": "Realizar inspección visual del área únicamente", "D": "Registrar el valor de referencia previo en Geslub"}, "correct": "A"}, {"num": 3, "text": "Para el ingreso a Planta de Cal, de acuerdo con el control de riesgos por exposición a cal (PUE 51 y aspectos de salud), ¿qué EPP específicos deben utilizarse en conjunto?", "options": {"A": "Buzo desechable, guantes de nitrilo, guantes de cabritilla, uso de FullFace y Diphoterine ocular", "B": "Chaleco salvavidas, barbiquejo y bota de agua", "C": "Arnés tipo paracaídas con doble cola y candado gris", "D": "Respirador con filtro P100 únicamente, sin protección ocular adicional"}, "correct": "A"}, {"num": 4, "text": "Cuando la actividad en altura requiere que el trabajador se conecte y desconecte para movilizarse, el procedimiento exige el uso obligatorio de un arnés con características específicas. ¿Cuáles son?", "options": {"A": "Arnés tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma", "B": "Arnés simple de una cola sin amortiguador", "C": "Arnés tipo paracaídas con una argolla dorsal únicamente", "D": "Cinturón de posicionamiento con una sola cola"}, "correct": "A"}, {"num": 5, "text": "El PUE 34 (Atrapamiento a personas por sistemas móviles de equipos) aplica cuando se accede a un punto de altura próximo a piezas móviles o al interior de protecciones. ¿Qué control crítico corresponde aplicar en este caso?", "options": {"A": "Bloqueo del equipo", "B": "Uso de careta facial", "C": "Delimitación con conos plásticos", "D": "Aspersión de agua en el punto de trabajo"}, "correct": "A"}, {"num": 6, "text": "Al medir un sistema de filtrado de aceite, el manómetro de entrada indica 4,2 bar y el de salida 3,8 bar, y el sistema no cuenta con lectura directa de saturación. Según el procedimiento, ¿qué debe hacer el trabajador con estos valores?", "options": {"A": "Calcular la presión diferencial (0,4 bar) entre ambos manómetros para evaluar la saturación del filtro y determinar si requiere cambio", "B": "Registrar solo el valor de entrada, ya que es el de mayor relevancia para el sistema", "C": "Comparar cada manómetro de forma independiente con el valor de referencia del fabricante sin realizar cálculo adicional", "D": "Ignorar la medición, ya que la presión diferencial solo aplica a sistemas de nitrógeno"}, "correct": "A"}, {"num": 7, "text": "Un técnico realiza un barrido con cámara termográfica sobre una caja de engranajes y detecta que la zona de mayor temperatura no coincide exactamente con el punto históricamente registrado en Geslub. Según el procedimiento, ¿cuál es la conducta técnicamente correcta para mantener una tendencia confiable y a la vez detectar condiciones críticas?", "options": {"A": "Realizar el barrido para identificar la zona más caliente, pero registrar la medición de tendencia siempre sobre el mismo punto de control cada vez", "B": "Cambiar definitivamente el punto de registro histórico al nuevo punto más caliente detectado en el barrido", "C": "Registrar únicamente el punto más caliente encontrado en cada barrido, sin mantener un punto fijo", "D": "Descartar el barrido y medir solo con termómetro láser en el punto original"}, "correct": "A"}, {"num": 8, "text": "Para controles o seguimientos críticos de temperatura en componentes como rodamientos o conjuntos piñón corona, el procedimiento establece un instrumento de uso obligatorio. ¿Cuál es y por qué no basta con el termómetro láser en este caso?", "options": {"A": "Cámara termográfica, porque permite calibración según el material de la estructura y generar un registro de imagen que respalda el seguimiento crítico", "B": "Termómetro láser, porque su lectura puntual es más precisa que la imagen térmica", "C": "Manómetro externo, porque mide presión diferencial asociada a la temperatura", "D": "Panel view del sistema, porque entrega temperatura, presión y flujo simultáneamente"}, "correct": "A"}, {"num": 9, "text": "Antes de tomar una medición térmica con cámara termográfica sobre un componente de acero versus uno de material aislante o pintado, el procedimiento exige un ajuste previo del instrumento. ¿En qué consiste?", "options": {"A": "Calibrar la cámara termográfica según el material de la estructura del componente a evaluar", "B": "Ajustar únicamente la distancia focal respecto del punto de medición", "C": "Configurar el rango de temperatura ambiente del sector de trabajo", "D": "Calibrar el termómetro láser según el color del componente"}, "correct": "A"}, {"num": 10, "text": "Un punto de medición se encuentra dentro de protecciones, cercano a piezas móviles, y no permite realizar el control o medición a distancia. ¿Qué se debe ejecutar antes de intervenir el equipo para realizar la lectura, y bajo qué referencia normativa?", "options": {"A": "Bloqueo y test de energía cero, conforme al PNP.DLBSHPLA.1009 \"Reglamento de Aislación y Bloqueo de Energías\"", "B": "Segregación del área conforme al PNP.DLBSHPLA.1109", "C": "Coordinación de trabajos cruzados conforme al PNP.DLBSHPLA.1128", "D": "Permiso de trabajo en altura conforme al PNP.DLBSHPLA.1093"}, "correct": "A"}, {"num": 11, "text": "La medición de carga de nitrógeno en el punto superior de los cilindros se describe en el procedimiento como un caso particular dentro de los controles en altura. ¿Por qué este caso constituye una excepción a la regla general de \"control a distancia\" que aplica normalmente a los equipos de temperatura?", "options": {"A": "Porque, a diferencia del control de temperatura -que suele realizarse a distancia-, esta es una medición manométrica que requiere acceso físico en un punto de altura", "B": "Porque el nitrógeno solo puede medirse con cámara termográfica calibrada para gases", "C": "Porque los cilindros de nitrógeno siempre se ubican fuera de zonas de altura", "D": "Porque esta medición reemplaza la necesidad de aplicar el PUE 12"}, "correct": "A"}, {"num": 12, "text": "Un manómetro externo se debe instalar en un punto de control de válvula que cuenta con tapa protectora. Ordene correctamente la secuencia que exige el procedimiento para esta actividad:", "options": {"A": "Identificar el punto y estar capacitado en su conexión, limpiar y retirar la tapa, instalar el manómetro de forma controlada, registrar el valor, retirar el manómetro e instalar la tapa", "B": "Instalar el manómetro, retirar la tapa, registrar el valor, limpiar el punto, dejar el manómetro instalado permanentemente", "C": "Retirar la tapa, registrar un valor estimado, instalar el manómetro, limpiar el punto", "D": "Solicitar permiso de trabajo, instalar el manómetro sin retirar la tapa, registrar el valor por estimación visual"}, "correct": "A"}, {"num": 13, "text": "Según la definición del procedimiento, si al conectar un manómetro diferencial las presiones en ambas cámaras del instrumento son iguales, ¿qué ocurre y qué implica esto en la práctica al evaluar un filtro de un sistema de recirculación de aceite?", "options": {"A": "No se genera indicación ni movimiento en el instrumento, lo que en un filtro indicaría ausencia de diferencial de presión y, por lo tanto, baja o nula saturación", "B": "El manómetro marca automáticamente el valor máximo de escala, indicando saturación total del filtro", "C": "Se produce una falla del instrumento que obliga a su recalibración inmediata", "D": "El sistema interpreta esta condición como una fuga de presión que requiere bloqueo inmediato"}, "correct": "A"}, {"num": 14, "text": "Un técnico debe realizar el control de parámetros de un Sistema Centralizado de Lubricación (SCL). Según lo indicado en la sección de lectura de temperatura a distancia del PO-PLB-07, ¿qué debe hacer?", "options": {"A": "Remitirse al procedimiento específico PO-PLB-05 \"Inspección SCL\", ya que el control de parámetros de sistemas centralizados no se rige por esta sección del PO-PLB-07", "B": "Aplicar íntegramente el punto 5.2.2 de este procedimiento, ya que es de aplicación general a todos los sistemas", "C": "Utilizar exclusivamente cámara termográfica, sin necesidad de procedimientos adicionales", "D": "Solicitar la creación de un nuevo PUE específico antes de ejecutar la medición"}, "correct": "A"}, {"num": 15, "text": "Un sistema de recirculación de aceite cuenta con panel view que entrega temperatura, presión y flujo en tiempo real, y además el trabajador dispone de manómetros de lectura directa en las líneas. ¿Cuál es la lectura técnica correcta que debe aplicar el procedimiento en este caso?", "options": {"A": "Realizar inspección visual del panel view (lectura directa) como primera fuente y comparar con los valores de referencia; solo se requiere instrumento externo cuando no exista lectura directa disponible", "B": "Instalar siempre un manómetro externo adicional, independiente de la información disponible en el panel view, para validar cruzadamente cada dato", "C": "Descartar el panel view por no ser un instrumento calibrado y utilizar únicamente cámara termográfica", "D": "Utilizar solo los manómetros de lectura directa, ignorando la información del panel view por ser redundante"}, "correct": "A"}]}, {"file": "PO27D7_1.md", "title": "PO-PLB-08 TOMA DE MUESTRAS DE ACEITE V7", "questions": [{"num": 1, "text": "¿Qué PUE aplica específicamente al acceso a puntos de muestreo ubicados en altura (≥ 1,8 m) con SPDC/arnés y anclaje certificado?", "options": {"A": "PUE 24 - Interacción no controlada persona-equipo móvil", "B": "PUE 12 - Caída de personas desde altura", "C": "PUE 35 - Liberación descontrolada de energía mecánica", "D": "PUE 37 - Liberación descontrolada de energía hidráulica"}, "correct": "B"}, {"num": 2, "text": "Según la tabla de PUEs del procedimiento, ¿qué controles críticos deben aplicarse al realizar muestreo por línea con el sistema en operación (línea presurizada)?", "options": {"A": "Aislación y bloqueo (LOTO) del equipo completo", "B": "Despresurización y verificación antes de abrir válvula o conectar acople, y check de energía cero", "C": "Segregación del área con cinta y señalética exclusivamente", "D": "Uso de Diphoterine y respirador FullFace"}, "correct": "B"}, {"num": 3, "text": "¿Cuál es el EPP específico obligatorio para el ingreso a Planta de Cal según el instructivo N°2 del procedimiento?", "options": {"A": "Respirador de medio rostro con filtro P100 y guantes antigolpe", "B": "Respirador Fullface con filtros mixtos 7093C, buzo desechable, Diphoterine y guantes de nitrilo", "C": "Careta facial y guantes de cabritilla únicamente", "D": "Chaleco salvavidas y barbiquejo operativo"}, "correct": "B"}, {"num": 4, "text": "Para el ingreso a Espesadores, ¿qué control específico exige el instructivo N°1 del procedimiento antes de iniciar la circulación?", "options": {"A": "Usar chaleco salvavidas, verificando su estado y no usarlo si presenta daño o deficiencia", "B": "Usar arnés de seguridad tipo paracaídas con doble cola", "C": "Usar respirador Fullface con filtro mixto 7093C", "D": "Usar botas de agua de seguridad"}, "correct": "A"}, {"num": 5, "text": "Cuando el punto de muestreo se encuentra cercano a piezas móviles o dentro de protecciones (PUE 35), ¿qué control crítico es obligatorio antes de ejecutar la tarea?", "options": {"A": "Delimitar el área únicamente con cinta de peligro", "B": "Realizar bloqueo y test de energía cero", "C": "Usar guantes antigolpe y careta facial", "D": "Solicitar autorización radial al operador del área"}, "correct": "B"}, {"num": 6, "text": "Un técnico debe muestrear un reductor de velocidad (engranaje cerrado) y solo dispone de bomba de vacío como método disponible; el equipo se encuentra en funcionamiento. Según el procedimiento, ¿qué debe hacer?", "options": {"A": "Tomar la muestra igualmente, ya que la bomba de vacío permite muestrear cualquier componente en operación sin restricción", "B": "Detener el equipo antes de la extracción, ya que reductores y sistemas de transmisión deben muestrearse con equipo detenido", "C": "Usar el punto de monitoreo en su lugar, sin necesidad de detener el equipo", "D": "Esperar 30 minutos después de detener el equipo y luego aplicar muestreo por línea"}, "correct": "B"}, {"num": 7, "text": "Durante un muestreo de estanque de aceite con bomba de vacío, ¿cuál es el criterio técnico correcto para lograr una muestra representativa?", "options": {"A": "Introducir la cánula hasta tocar el fondo del estanque para arrastrar partículas", "B": "Introducir la cánula cerca de la pared del estanque, donde se acumula mayor sedimento", "C": "Introducir la cánula hacia el centro del estanque, alejada de las paredes, evitando tocar fondo o paredes", "D": "Introducir la cánula solo hasta la superficie del lubricante"}, "correct": "C"}, {"num": 8, "text": "Un supervisor detecta que la única vía de acceso disponible en un componente es el tapón de nivel. ¿Qué implicancia técnica tiene esto sobre la muestra que se obtendría?", "options": {"A": "Será representativa, porque el tapón de nivel conecta directamente con el fondo del estanque", "B": "No será representativa, ya que corresponde a aceite superficial con menor nivel de contaminación", "C": "Será más representativa que la obtenida por línea, porque no requiere presión", "D": "No afecta la representatividad, solo se debe agitar el componente antes de muestrear"}, "correct": "B"}, {"num": 9, "text": "Al configurar un muestreo por línea (tubería) en un sistema en operación, ¿dónde debe ubicarse técnicamente el punto de muestreo?", "options": {"A": "Aguas arriba de los componentes lubricados, antes de que el aceite ingrese al sistema", "B": "Aguas debajo de los componentes lubricados", "C": "Indistintamente aguas arriba o abajo, siempre que el sistema esté en operación", "D": "En el punto de drenado del componente, porque ahí se concentra la mayor contaminación"}, "correct": "B"}, {"num": 10, "text": "Un trabajador identifica que la única válvula disponible en un componente corresponde al punto de drenado usado para cambios de aceite. ¿Qué acción es correcta según el procedimiento?", "options": {"A": "Utilizar esa válvula igualmente, ya que cualquier válvula del sistema sirve para muestrear", "B": "No utilizar esa válvula, pues no corresponde a un punto significativo para el análisis del aceite en servicio", "C": "Utilizar la válvula solo si el aceite está a temperatura de operación", "D": "Utilizar la válvula, pero purgando el doble de tiempo antes de llenar el frasco"}, "correct": "B"}, {"num": 11, "text": "Durante la preparación de la bomba de vacío, un técnico retira el frasco de muestra completamente de su bolsa hermética antes de enroscarlo, \"para revisarlo mejor\". ¿Qué desviación técnica introduce esta acción?", "options": {"A": "Ninguna, el frasco debe salir de la bolsa antes de enroscarse en la bomba", "B": "Aumenta el riesgo de contaminación, ya que el frasco debe permanecer en la bolsa y ser perforado por la cánula al enroscarlo en la bomba", "C": "Solo afecta el tiempo de llenado, no la representatividad de la muestra", "D": "Evita que la cánula toque las paredes del estanque"}, "correct": "B"}, {"num": 12, "text": "Respecto al llenado del frasco de muestra utilizando bomba de vacío, ¿cuál es el criterio técnico correcto indicado en el procedimiento?", "options": {"A": "Llenar el frasco completamente (100%) para evitar oxidación por presencia de aire", "B": "Bombear hasta llenar aproximadamente ¾ del frasco", "C": "Llenar hasta la mitad del frasco para dejar espacio de decantación", "D": "El nivel de llenado es indiferente siempre que se tape rápido"}, "correct": "B"}, {"num": 13, "text": "Un técnico completa la etiqueta de identificación del frasco después de haber tomado y tapado la muestra, argumentando que así evita mancharla con aceite. Evalúe esta práctica conforme al procedimiento.", "options": {"A": "Es correcta, ya que el procedimiento no especifica el momento del etiquetado", "B": "Es incorrecta: la etiqueta debe llenarse antes de iniciar el proceso, y etiquetar de inmediato evita confusiones y pérdida de trazabilidad", "C": "Es correcta, siempre que se realice dentro de los primeros cinco minutos", "D": "Es incorrecta, pero únicamente por razones de higiene, no de trazabilidad"}, "correct": "B"}, {"num": 14, "text": "Para asegurar trazabilidad correcta entre distintas campañas de muestreo de un mismo componente, ¿qué establece el procedimiento como consideración técnica?", "options": {"A": "Rotar los puntos de muestreo en cada campaña para obtener una visión más completa del sistema", "B": "Tomar siempre la muestra del mismo punto y de la misma forma", "C": "Utilizar un método distinto cada vez, según la disponibilidad de personal", "D": "Priorizar el punto de drenado, ya que concentra mayor cantidad de contaminantes"}, "correct": "B"}, {"num": 15, "text": "Comparando el \"muestreo a través de puntos de monitoreo\" con el \"muestreo por extracción directa con bomba de vacío\" en cajas de engranajes, ¿cuál es la ventaja técnica que ofrece el primero según el procedimiento?", "options": {"A": "Permite tomar la muestra sin necesidad de bomba de vacío", "B": "La conexión de la cánula es solo hasta el punto de muestreo, evitando el riesgo de daños al muestrear cajas de engranajes en operación", "C": "Elimina la necesidad de que el aceite esté a temperatura de operación", "D": "Solo puede aplicarse con el equipo detenido, reduciendo el riesgo de contacto con piezas móviles"}, "correct": "B"}]}, {"file": "PO4CF1_1.md", "title": "PO-PLB-09 LIMPIEZA V7", "questions": [{"num": 1, "text": "Al identificar zonas con partes móviles protegidas (ej. acoplamientos de bombas) durante la limpieza de una sala de lubricación en operación, ¿cuál es la distancia mínima de espacio de seguridad que se debe dejar desde la protección?", "options": {"A": "30 cm", "B": "60 cm", "C": "1,8 m", "D": "100 cm"}, "correct": "B"}, {"num": 2, "text": "Según la tabla de PUE de aplicación general para toda limpieza, ¿qué evento prioritario no deseado se asocia al atrapamiento a personas por sistemas móviles de equipos cuando la limpieza se realiza en puntos próximos a piezas móviles o dentro de protecciones?", "options": {"A": "PUE 12", "B": "PUE 24", "C": "PUE 35", "D": "PUE 51"}, "correct": "C"}, {"num": 3, "text": "¿Qué elemento de protección específico y adicional a los EPP habituales de planta se debe utilizar obligatoriamente al ingresar al centro de un espesador, según el Instructivo N°1 de este procedimiento?", "options": {"A": "Arnés de seguridad tipo paracaídas", "B": "Chaleco salvavidas", "C": "Bota de agua", "D": "Careta facial"}, "correct": "B"}, {"num": 4, "text": "Frente a una fuga de aceite detectada en una línea dentro de una sala de lubricación, ¿qué acción establece el procedimiento como control del riesgo asociado?", "options": {"A": "Ingresar con guantes de nitrilo y contener la fuga con microabsorbente antes de limpiar", "B": "Delimitar el área y continuar la limpieza usando buzo contra químicos reforzado", "C": "No ingresar al punto, informar de inmediato y realizar la limpieza solo cuando la fuga haya sido eliminada", "D": "Limpiar de inmediato priorizando esa zona por riesgo de resbalamiento"}, "correct": "C"}, {"num": 5, "text": "Según la tabla de PUE de aplicación general para toda limpieza, ¿a partir de qué altura se exige el uso de SPDC/arnés y anclaje certificado, comenzando la limpieza por el punto más alto y descendiendo?", "options": {"A": "≥ 1,2 m", "B": "≥ 1,5 m", "C": "≥ 1,8 m", "D": "≥ 2,0 m"}, "correct": "C"}, {"num": 6, "text": "Escenario: se debe limpiar el piso de una sala de lubricación que presenta acumulación de agua junto con polvo y aceite. Según el caso específico de sala y componentes del sistema de lubricación, ¿cuál es la secuencia técnica correcta?", "options": {"A": "Rociar agua para minimizar el polvo en suspensión, retirar los residuos con palas y luego aplicar solvente", "B": "Eliminar primero el agua con mopas barre agua, luego aplicar producto solvente y remover con paños o apoyo de mopa/escobillón, y finalmente repasar con paños secos", "C": "Aplicar directamente producto solvente sobre el agua acumulada y remover todo en conjunto con escobillón", "D": "Retirar primero el polvo con escobilla de acero y recién después eliminar el agua con mopa"}, "correct": "B"}, {"num": 7, "text": "Escenario: un trabajador debe humectar un paño con solvente para limpiar una superficie que ya no presenta residuos sólidos mayores, en contacto directo con lubricante, sin manipular herramientas ni generar fricción sobre la superficie. ¿Qué guante corresponde usar según el procedimiento?", "options": {"A": "Guantes de cabritilla únicamente", "B": "Guantes de nitrilo desechable bajo guantes de cabritilla", "C": "Solo guante de nitrilo desechable, sin guante de cabritilla debajo", "D": "Guantes antigolpes"}, "correct": "C"}, {"num": 8, "text": "Escenario: en un componente a nivel de piso se detecta un contaminante sólido seco fuertemente adherido, sin presencia de mezcla líquida. ¿Cuál es el método técnico correcto establecido en el procedimiento?", "options": {"A": "Retirarlo directamente con espátula y escobilla de acero, sin humedecer, para no diluir el contaminante", "B": "Humedecer la superficie de ser posible y luego limpiar con espátulas y escobillas de acero para evitar exceso de polución", "C": "Aplicar producto solvente directamente y remover únicamente con paño, sin uso de espátula", "D": "Usar solo escobillón y bolsas de residuos, sin espátula ni humectación previa"}, "correct": "B"}, {"num": 9, "text": "Escenario: existe una gran cantidad de lubricante derramado en el piso que impide el acceso seguro al punto de limpieza. Según el procedimiento, ¿qué debe hacer el trabajador antes de iniciar la limpieza?", "options": {"A": "Iniciar la limpieza de inmediato con escobillón para evitar la propagación del derrame", "B": "Cubrir primero la zona con un producto de contención, por ejemplo microabsorbente orgánico, antes de iniciar la limpieza", "C": "Aplicar directamente solvente para diluir el lubricante y facilitar su retiro", "D": "Delimitar el área y esperar a que el lubricante escurra naturalmente antes de actuar"}, "correct": "B"}, {"num": 10, "text": "Escenario: se debe realizar limpieza en altura de un componente contaminado con una mezcla de residuos sólidos y aceite. ¿Cuál es la secuencia de ejecución técnicamente correcta?", "options": {"A": "Comenzar por el punto más bajo e ir ascendiendo, retirando la mezcla con paños húmedos", "B": "Comenzar por el punto más alto e ir descendiendo, retirando la mezcla con palas o espátulas hacia baldes o bolsas de residuos", "C": "Aplicar solvente directamente sobre la mezcla antes de cualquier retiro mecánico", "D": "Esperar a nivel de piso a que caigan los residuos por gravedad para recogerlos después"}, "correct": "B"}, {"num": 11, "text": "Escenario: se ha completado el retiro de mezclas y residuos sólidos mayores de un componente durante una actividad de limpieza. ¿Cuál es el siguiente paso correcto y qué elementos deben priorizarse en la limpieza con paños y producto solvente?", "options": {"A": "Repasar el componente y luego limpiar con paños y solvente, priorizando válvulas, instrumentación (manómetros, flujómetros), cañerías y visores de nivel", "B": "Aplicar solvente directamente sobre todo el equipo sin repasar previamente, priorizando las superficies exteriores de mayor tamaño", "C": "Iniciar la limpieza con solvente exclusivamente en los pisos, dejando los componentes para el final", "D": "Limpiar primero con escobillas de acero y omitir el uso de paños con solvente si el componente luce visualmente limpio"}, "correct": "A"}, {"num": 12, "text": "Escenario: durante la limpieza de una sala de lubricación en operación, se identifica que un acoplamiento de bomba no cuenta con protección instalada. ¿Cuál es la acción que corresponde según el procedimiento?", "options": {"A": "Mantener una distancia de 60 cm desde el componente y proceder a limpiar con precaución", "B": "Bloquear el equipo y realizar test de energía cero antes de intervenir el sector", "C": "No acercarse al componente, no realizar limpieza del sector e informar de inmediato", "D": "Usar guantes antigolpes y continuar la limpieza normalmente, extremando el cuidado"}, "correct": "C"}, {"num": 13, "text": "Escenario: un trabajador debe limpiar un componente ubicado en altura, próximo a un sistema móvil de un equipo que se encuentra al interior de una protección. Además de los controles asociados a PUE 12 por el trabajo en altura, ¿qué control crítico adicional exige el procedimiento antes de ejecutar la tarea?", "options": {"A": "Aplicación de controles críticos de PUE 34, lo que implica bloquear el sistema móvil", "B": "Aplicación de controles de PUE 24, coordinando el tránsito con equipos móviles de la planta", "C": "Aplicación de controles de PUE 51, gestionando la HDS del lubricante presente en el punto", "D": "Aplicación de controles de PUE 21, por tratarse de un equipo fijo industrial"}, "correct": "A"}, {"num": 14, "text": "Escenario: la cantidad de lubricante removido de un piso de sala de lubricación es tal que, luego de aplicar producto solvente, aún queda contaminación visible sobre la superficie tratada. Según la secuencia descrita para limpieza de pisos en salas de lubricación, ¿qué paso falta por ejecutar?", "options": {"A": "Repetir la aplicación de agua con aspersor manual sobre toda la superficie", "B": "Repasar la superficie con paños secos una vez retirada toda la contaminación con el solvente", "C": "Aplicar nuevamente mopas barre agua para terminar el proceso", "D": "Cambiar el producto solvente por uno de mayor concentración y volver a aplicar"}, "correct": "B"}, {"num": 15, "text": "Escenario: un trabajador finaliza su actividad de limpieza y debe retirarse a colación, para luego retomar otra tarea de limpieza en la tarde. Según el procedimiento, ¿qué corresponde hacer respecto de su buzo desechable?", "options": {"A": "Reutilizar el mismo buzo durante toda la jornada, incluyendo la colación, para reducir residuos generados", "B": "Desechar el buzo antes de ingresar a colación y colocarse uno nuevo al retomar la actividad", "C": "Guardar el buzo en su casillero durante la colación y reutilizarlo si no presenta manchas visibles", "D": "Desechar el buzo únicamente si la actividad se realizó en Planta de Cal, reutilizándolo en el resto de los casos"}, "correct": "B"}]}, {"file": "PO8F7C_1.md", "title": "PO-PLB-10 CAMBIO DE SELLOS EN MOLINOS V3", "questions": [{"num": 1, "text": "Según el listado de EPP del procedimiento, ¿cómo se debe utilizar el guante de nitrilo desechable?", "options": {"A": "Como único guante durante toda la actividad de cambio de sellos", "B": "Bajo otro guante de mayor protección, según las labores a realizar", "C": "Únicamente para el traslado de herramientas junto al guante de cabritilla", "D": "En reemplazo del guante antigolpes durante el retiro de protecciones"}, "correct": "B"}, {"num": 2, "text": "Cuando un trabajador deba conectarse y desconectarse para movilizarse durante un trabajo en altura en el cambio de sellos superiores, ¿qué tipo de arnés de seguridad exige el procedimiento?", "options": {"A": "Arnés tipo pretal con una sola cola", "B": "Arnés tipo paracaídas con doble cola simple, sin amortiguador", "C": "Arnés tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma", "D": "Arnés tipo paracaídas con tres argollas y cola única con anti trauma"}, "correct": "C"}, {"num": 3, "text": "Antes de intervenir un componente que se encuentra dentro de protecciones, cercano a piezas móviles o dentro del radio de incidencia de un equipo (puntos que requieren bloqueo), ¿qué reglamento debe conocer, estar capacitado y aplicar el trabajador según el procedimiento?", "options": {"A": "PNP.DLBSHPLA.1093 Procedimiento de Trabajo en Altura", "B": "PNP.DLBSHPLA.1009 Reglamento de Aislación y Bloqueo de Energías", "C": "PNP.DLBSHPLA.1128 Estándar Operacional de Trabajos Cruzados", "D": "PNP.DLBSHPLA.1109 Estándar Operacional de Segregación y Señalética"}, "correct": "B"}, {"num": 4, "text": "Durante la desconexión y conexión de líneas de lubricación del sello, existe riesgo de golpe por eyección de fluidos o líneas a presión. Según la tabla de PUE del procedimiento, ¿a qué Evento Prioritario No Deseado corresponde específicamente esta actividad?", "options": {"A": "PUE 35 -- Liberación Descontrolada de Energía Mecánica", "B": "PUE 12 -- Caída de Personas desde Altura", "C": "PUE 37 -- Liberación Descontrolada de Energía Hidráulica", "D": "PUE 51 -- Exposición a Sustancias Peligrosas"}, "correct": "C"}, {"num": 5, "text": "Según el listado de EPP y elementos de bloqueo personal definidos en el procedimiento, ¿qué debe portar el trabajador para ejecutar el bloqueo de energías del equipo antes de intervenirlo?", "options": {"A": "Candado rojo y tarjeta de peligro personal", "B": "Candado gris, pinzas y tarjetas de bloqueo personal", "C": "Candado azul y cadena de bloqueo grupal", "D": "Solo tarjeta de bloqueo, sin candado personal"}, "correct": "B"}, {"num": 6, "text": "Un molino presenta desgaste detectado por contaminación de aceite tanto en el trunnion de alimentación como en el de descarga, afectando en ambos casos la zona exterior e interior, con daño visible en los tramos superior e inferior de cada una. Según la clasificación de secciones de sello del procedimiento, ¿cuántas secciones de sello, como máximo, podrían requerir cambio simultáneo en este molino?", "options": {"A": "4 secciones", "B": "6 secciones", "C": "8 secciones", "D": "16 secciones"}, "correct": "C"}, {"num": 7, "text": "Durante el paso \"Conectar líneas de lubricación\", se debe perforar el punto de ingreso de lubricante en los sellos nuevos. El listado de herramientas de la sección de recursos materiales menciona un taladro inalámbrico con broca de 7mm para perforación de elastómero de sello. Sin embargo, tanto el paso 7 de la actividad como la tabla de PUE 37 especifican otro diámetro para esta perforación específica. ¿Cuál es el diámetro de broca correcto que debe usarse para perforar los puntos de ingreso de lubricante en los sellos nuevos?", "options": {"A": "7 mm, según la ficha de herramientas", "B": "6 mm, según el paso 7 y la tabla de PUE 37", "C": "19 mm, equivalente a la llave punta corona menor", "D": "24 mm, equivalente a la llave punta corona mayor"}, "correct": "B"}, {"num": 8, "text": "Un técnico instala los elementos de fijación con llave de 24mm y realiza de inmediato el ajuste y apriete final de los pernos de las protecciones, sin ejecutar un paso intermedio contemplado en el procedimiento para el montaje de protecciones y ajuste final de los sellos. ¿Qué paso omitió y con qué herramienta debía haberlo ejecutado?", "options": {"A": "Verificar la ausencia de filtraciones, usando una linterna", "B": "Ajustar la holgura del sello con la pista del molino, usando un filler de 0,07mm", "C": "Perforar el elastómero del sello, usando el taladro con broca de 7mm", "D": "Cebar la línea de lubricación, usando el aspersor de agua manual"}, "correct": "B"}, {"num": 9, "text": "En el cambio de un sello superior, un supervisor debe decidir si corresponde solicitar apoyo de puente grúa. La tapa del descanso no será retirada. ¿En cuál de las dos alternativas descritas por el procedimiento para sellos superiores corresponde soltar la protección y ubicarla con ayuda de puente grúa sobre la tapa del descanso?", "options": {"A": "En el lado descarga, cuando no se retira la tapa superior, trabajando sobre andamio instalado", "B": "En el lado alimentación, cuando no se retira la tapa del descanso, para acceder a los pernos de sujeción de las medialunas", "C": "En ambos lados (alimentación y descarga) siempre que no se retire la tapa", "D": "Solo cuando se desmonta la tapa del descanso, independiente del lado"}, "correct": "B"}, {"num": 10, "text": "Un técnico aplica toda la grasa Termalene sobre la totalidad del sello nuevo antes de montarlo, y luego intenta fijar simultáneamente las ocho medialunas correspondientes a esa sección. ¿Cuál es el error respecto a la secuencia de lubricación y montaje establecida en el procedimiento?", "options": {"A": "Debió lubricar y fijar el sello de forma progresiva, tramo por tramo, repitiendo la secuencia de lubricar y fijar medialuna hasta completar el recorrido", "B": "Debió usar espátula solo para el primer tramo y brocha para el resto del sello", "C": "Debió aplicar la grasa Termalene únicamente después de montar todas las medialunas", "D": "Debió reemplazar la grasa Termalene por lubricante de línea antes del montaje"}, "correct": "A"}, {"num": 11, "text": "Se debe realizar el cambio de sello abarcando la totalidad de la circunferencia de un descanso (los cuatro tramos: exterior superior, exterior inferior, interior superior e interior inferior). Según el criterio del procedimiento para maximizar la eficiencia y evitar contaminación provocada por la propia actividad, ¿cómo debe secuenciarse la limpieza exterior de tapas y cubiertas?", "options": {"A": "Siempre desde el radio del centro hacia el punto inferior más bajo, sin excepción", "B": "Desde la zona más alta hacia las zonas inferiores, para evitar recontaminación de lo ya limpiado", "C": "Simultáneamente desde ambos extremos hacia el centro", "D": "Sin un orden definido, priorizando el tramo con mayor acceso disponible"}, "correct": "B"}, {"num": 12, "text": "Al desconectar la línea de grasa que va desde el lubricador automático hasta el conjunto de sello, ¿desde qué punto exige el procedimiento realizar dicha desconexión, y por qué motivo asociado a la reinstalación posterior?", "options": {"A": "Desde el lubricador automático, porque así se evita despresurizar la línea completa", "B": "Desde el punto que conecta al sello, marcando las líneas si es necesario para evitar errores en la conexión del componente nuevo", "C": "Desde el punto medio de la línea, para facilitar el sellado con tapón 4MJ", "D": "Indistintamente desde cualquier extremo, ya que las líneas no requieren identificación"}, "correct": "B"}, {"num": 13, "text": "Para retirar una medialuna del conjunto de sello durante la etapa de \"Retiro de protección de sellos\", ¿cuál es el procedimiento correcto respecto a los pernos de fijación de las medialunas?", "options": {"A": "Retirar por completo los pernos de fijación antes de girar la pletina de ajuste", "B": "Soltar (no retirar) los pernos de fijación, de modo que la pletina de ajuste pueda girar para permitir el retiro de la medialuna", "C": "Aflojar únicamente los pernos del lado opuesto a la pletina de ajuste", "D": "Cortar los pernos con marco de sierra cuando la medialuna no gira con facilidad"}, "correct": "B"}, {"num": 14, "text": "Durante el retiro de tuercas de la protección de un sello, el técnico constata que la llave de 24mm no calza correctamente con las tuercas presentes en ese tramo. Según el criterio establecido en el procedimiento para esta actividad, ¿qué debe hacer?", "options": {"A": "Forzar el ajuste con la llave de 24mm golpeándola con el mazo de goma", "B": "Utilizar el extractor de fittings en reemplazo de la llave, independiente de la causa", "C": "Recurrir al stock de herramientas de medidas próximas a la utilizada, que el procedimiento exige mantener disponible para estos casos", "D": "Suspender la actividad de forma indefinida hasta solicitar una llave de 24mm de repuesto"}, "correct": "C"}, {"num": 15, "text": "Según la definición técnica del procedimiento, el trunnion está formado por un soporte estructural y un componente que se alimenta con aceite a presión para evitar el desgaste. ¿Qué tipo de cojinete corresponde a esa definición?", "options": {"A": "Cojinete de rodillos cónicos, alimentado con grasa Termalene", "B": "Cojinete de deslizamiento hidrostático, alimentado con aceite a presión", "C": "Cojinete hidrodinámico autolubricado, sin alimentación externa", "D": "Rodamiento de bolas sellado, alimentado con lubricante de línea"}, "correct": "B"}]}, {"file": "PO53C0_1.md", "title": "PO-PLB-11 CAMBIO DE ACEITE SISTEMA DE LUBRICACIÓN MOLINOS V2", "questions": [{"num": 1, "text": "Para ejecutar el cambio de aceite del sistema de lubricación de molinos, ¿cuál es el control crítico correcto respecto del bloqueo?", "options": {"A": "Bloquear únicamente las bombas de trasvasije, dejando el molino en modo standby.", "B": "Realizar bloqueo masivo del molino junto con el sistema de lubricación y aplicar test de energía cero a ambos, conforme al PNP.DLBSHPLA.1009 y el IAB Manual.", "C": "Bloquear solo el sistema de lubricación, ya que el molino se detiene automáticamente por protección térmica.", "D": "Solicitar únicamente el PTD, sin necesidad de aplicar el Instructivo de Aislamiento y Bloqueo."}, "correct": "B"}, {"num": 2, "text": "Durante el ingreso de un trabajador al interior del estanque de aceite para realizar limpieza, ¿qué PUE y controles críticos deben aplicarse obligatoriamente?", "options": {"A": "PUE 27, con verificación de conexiones eléctricas de las bombas de trasvasije.", "B": "PUE 21, con segregación del área y coordinación de trabajos cruzados.", "C": "PUE 31, con medición de gases antes y durante el ingreso, arnés anclado, vigía externo permanente (\"loro vivo\") y sistema de comunicación.", "D": "PUE 37, con despresurización de líneas y chequeo de fugas antes del ingreso."}, "correct": "C"}, {"num": 3, "text": "Un trabajador se encuentra retirando la bomba ubicada en la escotilla superior del estanque mientras esta es maniobrada con puente grúa. Según el procedimiento, ¿qué control debe respetar frente al riesgo de movimiento de cargas suspendidas?", "options": {"A": "Aplicar los controles del PUE 34, no exponerse a la línea de fuego y no traspasar las zonas delimitadas.", "B": "Aplicar los controles del PUE 12, asegurando tres puntos de apoyo en la escala de acceso.", "C": "Aplicar los controles del PUE 35, verificando el test de energía cero del molino.", "D": "Aplicar los controles del PUE 51, utilizando la HDS del lubricante contenido en el estanque."}, "correct": "A"}, {"num": 4, "text": "Cuando la actividad en altura requiere que el trabajador se conecte y desconecte para movilizarse, ¿qué tipo de arnés es de uso obligatorio según el procedimiento?", "options": {"A": "Arnés de seguridad tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma.", "B": "Arnés de seguridad tipo pecho con una sola cola y sin amortiguador.", "C": "Arnés de posicionamiento tipo cinturón, sin argollas dorsales.", "D": "Arnés de rescate tipo tripié, exclusivo para espacios confinados."}, "correct": "A"}, {"num": 5, "text": "Respecto del uso de los guantes de nitrilo desechable indicados en los recursos materiales de EPP, ¿cuál es la forma correcta de utilizarlos según el procedimiento?", "options": {"A": "Se utilizan de manera independiente, reemplazando a cualquier otro guante para tareas de manipulación de lubricante.", "B": "Deben utilizarse bajo otro guante de mayor protección, de acuerdo con las labores a realizar.", "C": "Se utilizan únicamente para el traslado de herramientas en caja o morral.", "D": "Reemplazan el uso de guantes antigolpes en tareas de golpeado por herramientas."}, "correct": "B"}, {"num": 6, "text": "Un trabajador está drenando aceite de un estanque con bomba neumática conectada; el bin de recepción se llena y debe cambiarlo por uno vacío. ¿Cuál es la secuencia técnica correcta antes de proceder al cambio de bin?", "options": {"A": "Detener la bomba de trasvasije, cerrar la válvula de drenaje e instalar el tapón, antes de proceder al cambio de bin.", "B": "Cerrar la válvula de drenaje sin detener la bomba, ya que esto evita golpe de ariete en la línea.", "C": "Desconectar directamente el acople camlock con la bomba en funcionamiento para minimizar tiempos muertos.", "D": "Detener la bomba, pero dejar la válvula de drenaje abierta para facilitar el reinicio del drenado."}, "correct": "A"}, {"num": 7, "text": "Durante el cambio de filtros del sistema de lubricación, un trabajador abre directamente la tapa superior del housing sin realizar un paso previo. ¿Qué riesgo técnico se genera y cuál es el paso omitido?", "options": {"A": "Riesgo de derrame por exceso de nivel; el paso omitido es el drenado del depósito principal.", "B": "Riesgo de liberación de presión residual al interior del componente; el paso omitido es abrir las válvulas de despiche superiores del portafiltro.", "C": "Riesgo de contaminación cruzada del aceite nuevo; el paso omitido es la instalación de tapones con teflón.", "D": "Riesgo de electrocución; el paso omitido es la verificación de la conexión eléctrica de la bomba."}, "correct": "B"}, {"num": 8, "text": "Un trabajador necesita ajustar un perno de sujeción de la bomba con control preciso, mientras otro debe soltar un tubo roscado del sistema. ¿Qué combinación de herramientas es técnicamente correcta según el procedimiento?", "options": {"A": "Usar llave francesa para ambos casos, ya que se ajusta a cualquier diámetro y agiliza el trabajo.", "B": "Usar llave punta corona (o Allen según corresponda) para el perno de sujeción, priorizando su uso sobre llaves ajustables, y llave stillson específicamente para el tubo roscado, con los resguardos definidos en el análisis de riesgo de la tarea.", "C": "Usar pistola de impacto para el tubo roscado y llave stillson para el perno de sujeción de la bomba.", "D": "Usar llave stillson para ambos casos, ya que ofrece mayor control y fuerza que las llaves punta corona."}, "correct": "B"}, {"num": 9, "text": "Durante el llenado de aceite nuevo, el trabajador debe cambiar de un bin vacío a uno lleno. ¿Cuál es el procedimiento técnicamente correcto?", "options": {"A": "Mantener la bomba en funcionamiento y solo cerrar la válvula del bin vacío antes de conectar el siguiente.", "B": "Detener la bomba antes de conectar la succión al siguiente bin, y detener todas las bombas solo al conseguir el nivel deseado en el estanque.", "C": "Detener todas las bombas inmediatamente después de cada bin, independiente del nivel alcanzado en el estanque.", "D": "Cambiar de bin sin detener la bomba, dado que el acople camlock permite conexión en caliente sin riesgo."}, "correct": "B"}, {"num": 10, "text": "Luego de llenar el estanque del sistema de lubricación de molinos al nivel deseado y detener las bombas, ¿qué paso adicional exige el procedimiento antes de dar por finalizada la actividad de llenado?", "options": {"A": "Ninguno; una vez alcanzado el nivel deseado la actividad de llenado se considera terminada.", "B": "Poner en operación el sistema y volver a rellenar de ser necesario, dado el consumo de aceite por el llenado de las líneas del sistema.", "C": "Retirar de inmediato la bomba de la escotilla superior sin verificar fugas.", "D": "Aplicar nuevamente el test de energía cero antes de reiniciar el sistema."}, "correct": "B"}, {"num": 11, "text": "Si para el llenado se utiliza una bomba eléctrica de trasvasije en lugar de una neumática, ¿qué verificaciones adicionales exige específicamente el procedimiento?", "options": {"A": "Verificar únicamente la presión de la línea de aire comprimido.", "B": "Verificar su condición y accesorios como contador de litros digital, conexión eléctrica y líneas de succión y drenado.", "C": "Verificar el nivel de aceite en el cárter del motor de la bomba.", "D": "Verificar la calibración del manómetro de succión únicamente."}, "correct": "B"}, {"num": 12, "text": "Al evaluar la condición de limpieza del depósito luego del drenado, el supervisor determina que no amerita el ingreso de personal. ¿Qué corresponde hacer según el procedimiento?", "options": {"A": "Ingresar de todas formas para cumplir con la secuencia estándar de la actividad.", "B": "Omitir el paso de ingreso y limpieza interior, continuando con la instalación de tapones y tapas de registro.", "C": "Suspender toda la actividad de cambio de aceite hasta nueva evaluación.", "D": "Realizar limpieza únicamente con métodos húmedos desde el exterior del estanque, sin registrar la decisión."}, "correct": "B"}, {"num": 13, "text": "Finalizado el relleno del estanque, se reinstala la bomba en la escotilla superior. Según el procedimiento, ¿cómo se distribuyen las responsabilidades entre personal AA y personal Bel-Ray en esta maniobra?", "options": {"A": "Personal Bel-Ray opera el puente grúa para izar la bomba, y personal AA instala los pernos de sujeción.", "B": "Personal AA opera el puente grúa para instalar la bomba, y luego personal Bel-Ray instala los pernos de sujeción y retira el acople del punto de anclaje.", "C": "Ambas tareas (izaje e instalación de pernos) son realizadas exclusivamente por personal AA.", "D": "Ambas tareas son realizadas exclusivamente por personal Bel-Ray, sin intervención de AA."}, "correct": "B"}, {"num": 14, "text": "Ordene correctamente la secuencia técnica de la actividad principal de cambio de aceite según el procedimiento: (i) instalar tapones y tapas de registro, (ii) limpiar el depósito de aceite, (iii) limpiar/abrir el punto de drenado y realizar conexiones de succión, (iv) cambiar filtros.", "options": {"A": "iii, ii, i, iv", "B": "i, iii, ii, iv", "C": "iii, iv, ii, i", "D": "ii, iii, i, iv"}, "correct": "A"}, {"num": 15, "text": "Respecto del uso de llaves ajustables tipo francesas durante la actividad, ¿cuál es el criterio técnico correcto que establece el procedimiento?", "options": {"A": "Se privilegia su uso por sobre las llaves punta corona debido a su versatilidad para cualquier tipo de perno.", "B": "Su uso debe acotarse a actividades específicas que no requieran control o fuerza, priorizando siempre el uso de llaves adecuadas.", "C": "Están prohibidas en cualquier circunstancia dentro de la actividad de cambio de aceite.", "D": "Solo pueden utilizarse en conjunto con la pistola de impacto inalámbrica para aumentar el torque aplicado."}, "correct": "B"}]}, {"file": "PO78EA_1.md", "title": "PO-PLB-12 CAMBIO DE ACEITE EN ESPESADOR V3", "questions": [{"num": 1, "text": "Al intervenir componentes que contienen aceite a través de tapones o líneas de drenado, ¿qué PUE debe conocerse y aplicarse obligatoriamente según el procedimiento?", "options": {"A": "PUE 12 - Caída de personas desde altura", "B": "PUE 21 - Interacción no controlada persona-equipo fijo", "C": "PUE 37 - Liberación descontrolada de energía hidráulica", "D": "PUE 51 - Exposición a sustancias peligrosas"}, "correct": "C"}, {"num": 2, "text": "Según la tabla de Aspectos de Seguridad, ¿cuál de los siguientes PUE NO forma parte de los controles críticos asociados específicamente al riesgo \"Contacto con Energía\"?", "options": {"A": "PUE 27 - Electrocución de Persona", "B": "PUE 35 - Liberación Descontrolada de Energía Mecánica", "C": "PUE 21 - Interacción No Controlada Persona-Equipo Fijo", "D": "PUE 37 - Liberación Descontrolada de Energía Hidráulica"}, "correct": "D"}, {"num": 3, "text": "Según el control de riesgo definido para \"Golpeado por eyección de fluidos o por líneas de presión\", ¿qué acción se debe realizar sobre las líneas antes de ser utilizadas?", "options": {"A": "Purgarlas con aire comprimido", "B": "Despresurizarlas para liberar la energía residual", "C": "Calentarlas con manta calefactora", "D": "Aplicar teflón en las uniones"}, "correct": "B"}, {"num": 4, "text": "Para la tarea de conexión y verificación de líneas de presión (riesgo de golpeado por eyección de fluidos), ¿cuál de las siguientes combinaciones de EPP específicos indica el procedimiento?", "options": {"A": "Guantes de cabritilla, chaleco reflectante y bota de agua", "B": "Guantes de nitrilo, buzo de papel y lentes de seguridad, con careta facial cuando sea necesario", "C": "Arnés tipo paracaídas, barbiquejo y guantes antigolpes", "D": "Respirador P100, careta facial y guantes antiimpacto EN388"}, "correct": "B"}, {"num": 5, "text": "Según el Instructivo N°1 \"Ingreso a Espesadores\" (Anexo N°2), ¿qué EPP específico es obligatorio al ingresar al espesador, además de verificar su estado y ajustarlo al cuerpo?", "options": {"A": "Arnés de seguridad tipo paracaídas", "B": "Chaleco salvavidas", "C": "Respirador de rostro completo", "D": "Careta facial"}, "correct": "B"}, {"num": 6, "text": "Se debe realizar cambio de aceite en el Reductor Planetario del espesador, con un volumen total estimado de 15 litros y acceso expedito al punto de drenaje. Según el procedimiento, ¿qué método de drenado corresponde aplicar?", "options": {"A": "Drenado con bomba neumática de trasvasije, por ser componente de gran volumen", "B": "Drenado por gravedad, dado que es un componente asociado a este método y el volumen es menor a 20 litros", "C": "Drenado mediante bomba eléctrica de microfiltrado exclusivamente", "D": "Drenado por gravedad solo si el volumen supera los 100 litros"}, "correct": "B"}, {"num": 7, "text": "Durante el drenado por bomba de la Unidad Hidráulica de Giro, el tambor receptor se llena antes de completar el drenado. ¿Cuál es la secuencia correcta que exige el procedimiento para reemplazar el tambor sin generar derrames?", "options": {"A": "Retirar la manguera de succión, cambiar el tambor de inmediato y reanudar el bombeo", "B": "Detener el sistema de trasvasije, cerrar las válvulas de paso, instalar los tapones correspondientes, efectuar el cambio del depósito y luego reanudar la operación", "C": "Aumentar la velocidad de bombeo para vaciar rápidamente antes de que rebalse", "D": "Dejar la bomba en funcionamiento mientras se cambia el tambor para no perder presión del sistema"}, "correct": "B"}, {"num": 8, "text": "¿Cuál de los siguientes componentes NO se encuentra entre aquellos cuyo drenado se realiza mediante bomba de trasvasije según el procedimiento?", "options": {"A": "Piñón-Corona", "B": "Unidad Hidráulica de Giro", "C": "Reductor de Piñones", "D": "Unidad Hidráulica de Levante"}, "correct": "C"}, {"num": 9, "text": "Al finalizar el drenado de la Unidad Hidráulica de Levante, antes de iniciar el llenado con aceite nuevo, ¿qué paso técnico exige el procedimiento realizar previamente, específicamente para las unidades hidráulicas de giro y levante?", "options": {"A": "Realizar el cambio de filtros y aprovechar de reemplazar componentes defectuosos como mirillas, válvulas o tapones", "B": "Aplicar teflón en la mirilla de nivel para evitar fugas de aceite nuevo", "C": "Purgar el sistema con aire comprimido durante 10 minutos", "D": "Calentar el aceite nuevo con manta calefactora antes de introducirlo"}, "correct": "A"}, {"num": 10, "text": "Respecto al llenado por gravedad, ¿cuál es la razón técnica por la que el procedimiento recomienda el uso de recipientes tipo Oil-Safe?", "options": {"A": "Porque permiten calentar el aceite antes de aplicarlo", "B": "Porque limitan la posibilidad de derrames y evitan la contaminación del lubricante", "C": "Porque cuentan con pistola cuenta litros integrada", "D": "Porque son reutilizables para drenado y llenado indistintamente sin rotulación"}, "correct": "B"}, {"num": 11, "text": "Se requiere drenar un componente cuyo volumen total es de 80 litros; las condiciones de acceso dificultan el traslado de un recipiente único de esa capacidad, pero es factible mover recipientes de 20 litros. ¿Qué establece el procedimiento para este caso?", "options": {"A": "Es obligatorio usar bomba de trasvasije por superar los 20 litros", "B": "Se puede aplicar drenado por gravedad hasta 100 litros usando recipientes de 20 litros, dado que el traslado en múltiples recipientes es más factible que en uno solo", "C": "Se debe fraccionar la actividad en dos jornadas distintas", "D": "El procedimiento no contempla volúmenes superiores a 20 litros para drenado por gravedad"}, "correct": "B"}, {"num": 12, "text": "¿Cuál es el criterio técnico correcto que indica el procedimiento respecto al uso de teflón en los tapones de drenado y llenado?", "options": {"A": "Debe evitarse el uso de teflón para no contaminar el aceite nuevo", "B": "Se debe usar la cantidad de teflón necesaria para lograr un correcto sellado, verificando además el apriete y que las válvulas queden cerradas", "C": "El teflón solo se aplica en los tapones de los componentes con drenado por gravedad", "D": "El teflón se reemplaza por pasta selladora en componentes hidráulicos"}, "correct": "B"}, {"num": 13, "text": "Durante el llenado de un componente mediante bomba asistida, el operador cuenta con pistola cuenta litros digital y el componente posee mirilla de nivel tipo lápiz. ¿Cuál es el criterio correcto que exige el procedimiento para determinar el término del llenado?", "options": {"A": "Detener el llenado únicamente cuando la pistola cuenta litros indique el volumen nominal de diseño del componente, sin verificar la mirilla", "B": "Controlar permanentemente el nivel para evitar sobre nivel o derrames y verificar por la mirilla hasta conseguir el nivel deseado", "C": "Llenar hasta que rebalse levemente por la mirilla para asegurar volumen máximo", "D": "Suspender el llenado apenas se instale la manguera de descarga, sin control adicional"}, "correct": "B"}, {"num": 14, "text": "Los recursos materiales del procedimiento disponen 8 tambores de aceite de engranaje nuevos y solo 2 tambores de aceite hidráulico nuevos. Con base en esta relación y en los componentes intervenidos (Reductor Planetario, Reductor de Piñones, Piñón-Corona, Unidad Hidráulica de Giro y Unidad Hidráulica de Levante), ¿qué inferencia técnica es correcta?", "options": {"A": "La mayoría de los componentes del espesador emplean aceite hidráulico, por lo que se privilegia ese stock", "B": "Los componentes de reducción (planetario, piñones, piñón-corona) emplean aceite de engranaje en mayor proporción que los componentes hidráulicos, reflejando la mayor cantidad de tambores de engranaje dispuestos", "C": "El aceite hidráulico y de engranaje son intercambiables en este procedimiento, por lo que la cantidad es indistinta", "D": "La cantidad de tambores no guarda relación con los componentes a intervenir, es solo stock genérico de bodega"}, "correct": "B"}, {"num": 15, "text": "Finalizado el llenado y la puesta en marcha del sistema, el trabajador detecta una pequeña fuga en un tapón recién instalado. Según el procedimiento, ¿cuál es la acción correcta?", "options": {"A": "Registrar la fuga en GESLUB y continuar con el cierre normal de la actividad sin intervenir", "B": "Corregir la condición para garantizar el correcto funcionamiento del equipo antes de finalizar", "C": "Informar únicamente al jefe de turno vía radial y dejar la corrección para la siguiente intervención programada", "D": "Aplicar más teflón sobre la fuga sin detener el equipo en marcha"}, "correct": "B"}]}, {"file": "PO025E_1.md", "title": "PO-PLB-13 CAMBIO DE FLEXIBLES PAD V0", "questions": [{"num": 1, "text": "Según la tabla de PUE del procedimiento, ¿qué control crítico específico debe aplicarse antes de desconectar las líneas de un sistema de lubricación presurizado durante el cambio de flexibles PAD (PUE 37)?", "options": {"A": "Aplicar bloqueo LOTO únicamente en el motor del molino", "B": "Despresurizar el sistema mediante la válvula de venteo y verificar con manómetro antes de desconectar, además de realizar check de energía cero", "C": "Esperar 24 horas para que la presión disminuya naturalmente", "D": "Retirar el flexible lentamente para liberar la presión de forma gradual"}, "correct": "B"}, {"num": 2, "text": "Un componente del sistema de lubricación se encuentra dentro de protecciones y cercano a piezas móviles del molino. Según el procedimiento, ¿qué PUE aplica y qué control crítico es obligatorio antes de intervenir?", "options": {"A": "PUE 24; coordinar el ingreso por radio con el operador de área", "B": "PUE 35; realizar bloqueo y test de energía cero antes de desconectar", "C": "PUE 51; usar buzo contra químicos y kit antiderrames", "D": "PUE 12; contar con permiso de trabajo en altura y arnés certificado"}, "correct": "B"}, {"num": 3, "text": "Respecto al arnés de seguridad exigido en este procedimiento para trabajos en altura donde el trabajador deba conectarse y desconectarse para movilizarse, ¿cuál es la característica obligatoria descrita?", "options": {"A": "Arnés tipo paracaídas con una sola cola y mosquetón simple", "B": "Arnés tipo paracaídas con cuatro argollas, dos colas, amortiguador de caídas y anti trauma", "C": "Arnés tipo pretal con cola de posicionamiento únicamente", "D": "Arnés tipo paracaídas sin amortiguador, priorizando doble anclaje fijo"}, "correct": "B"}, {"num": 4, "text": "Durante el ingreso a Planta de Cal para realizar la actividad, ¿qué EPP específicos adicionales exige el procedimiento por la exposición a sustancias básicas (PUE 51)?", "options": {"A": "Casco con protector auditivo y guantes de cuero reforzado", "B": "Buzo desechable, guantes de nitrilo desechable, guantes de cabritilla, FullFace y Diphoterine ocular", "C": "Respirador de medio rostro con filtro para vapores orgánicos únicamente", "D": "Traje encapsulado nivel A y botas de PVC"}, "correct": "B"}, {"num": 5, "text": "Un trabajador identifica que el componente a intervenir se encuentra a 2 metros de altura, próximo a piezas móviles y dentro de protecciones del equipo. ¿Cuál es la secuencia correcta de controles críticos que exige el procedimiento antes de iniciar la desconexión?", "options": {"A": "Solo aplicar PUE 12 (altura), ya que es el riesgo más evidente", "B": "Aplicar PUE 12 (acceso en altura con SPDC/arnés y anclaje certificado) y además PUE 34/35, bloqueando y realizando test de energía cero por la cercanía a piezas móviles antes de intervenir", "C": "Retirar las protecciones para facilitar el acceso y luego evaluar el bloqueo", "D": "Bloquear el equipo solamente si el trabajador lo considera necesario según su experiencia"}, "correct": "B"}, {"num": 6, "text": "Durante la desconexión, un técnico retira las líneas sin marcarlas previamente, confiando en su memoria para reconectarlas después según su posición visual. Al momento de conectar los flexibles nuevos, ¿cuál es el principal riesgo técnico introducido por haber omitido el marcado, y qué paso del procedimiento se incumplió?", "options": {"A": "Riesgo de fuga por apriete insuficiente; se incumplió el paso de revisión de apriete de conexión", "B": "Riesgo de conexión cruzada de líneas de alimentación/descarga; se incumplió el paso de identificar y marcar cada flexible para evitar errores en la conexión", "C": "Riesgo de contaminación por polvo en suspensión; se incumplió el paso de limpieza con agua", "D": "Riesgo de golpe por eyección de fluido; se incumplió el paso de despresurización con manómetro"}, "correct": "B"}, {"num": 7, "text": "Un supervisor observa que, previo a desconectar los flexibles, el trabajador no cerró las válvulas en línea al componente. ¿Qué consecuencia técnica directa señala el procedimiento para esta omisión, y qué medida debió aplicarse antes de continuar?", "options": {"A": "Ninguna, ya que el cierre de válvulas es opcional si se usa depósito de aceite residual", "B": "Mayor volumen de lubricante residual en las líneas al desconectar; se debe cerrar todas las válvulas en línea al componente para disminuir el residual antes de desconectar, además de disponer un depósito para el aceite", "C": "Pérdida de presión de la bomba principal, requiriendo purgar el sistema completo antes de reiniciar", "D": "Riesgo de electrocución por contacto con líneas activas, que solo se controla mediante bloqueo eléctrico"}, "correct": "B"}, {"num": 8, "text": "Durante la limpieza previa a la desconexión, ¿cuál es el orden técnico correcto que establece el procedimiento para minimizar el riesgo de contaminación del sistema de lubricación?", "options": {"A": "Rociar agua abundante primero y luego retirar elementos sólidos con espátula", "B": "Retirar elementos sólidos primero, luego eliminar la contaminación cercana a los puntos de conexión, manteniendo limpieza periódica con agua para minimizar polvo en suspensión", "C": "Realizar únicamente registro fotográfico y omitir limpieza si el punto se ve visualmente limpio", "D": "Limpiar los puntos de conexión con paño seco únicamente, evitando el uso de agua por riesgo de contaminación cruzada con el lubricante"}, "correct": "B"}, {"num": 9, "text": "Al conectar los flexibles nuevos, un trabajador decide invertir el orden de conexión respecto al orden de desconexión, argumentando que es más rápido. ¿Por qué esta práctica contraviene el procedimiento y qué riesgo técnico genera?", "options": {"A": "No genera riesgo, ya que el procedimiento no especifica un orden de conexión", "B": "Contraviene el procedimiento, que exige conectar de forma inversa al proceso de desconexión siguiendo el orden y secuencia previamente marcada, y puede generar error de conexión entre líneas de alimentación y descarga del molino", "C": "Contraviene el procedimiento solo si se trata de líneas hidráulicas de alta presión, no de lubricación", "D": "Genera exclusivamente un riesgo ambiental por derrame, no un riesgo operacional"}, "correct": "B"}, {"num": 10, "text": "Finalizada la conexión de los flexibles y antes de solicitar la puesta en marcha, el trabajador detecta que aún faltan válvulas por normalizar y no ha realizado el desbloqueo del sistema. ¿Cuál es la secuencia técnica correcta que debe seguir según la etapa de pruebas del sistema?", "options": {"A": "Solicitar directamente a personal AA la puesta en marcha y normalizar las válvulas mientras el sistema opera", "B": "Normalizar todas las válvulas manipuladas, revisar ajuste y conexiones, revisar el conjunto por fugas aparentes, realizar el desbloqueo del sistema y solo entonces solicitar a personal AA poner en operación", "C": "Realizar el desbloqueo primero para verificar energía, luego normalizar las válvulas con el sistema ya operando", "D": "Omitir la revisión de fugas si las conexiones fueron apretadas con torquímetro certificado"}, "correct": "B"}, {"num": 11, "text": "Una vez que el sistema fue puesto en operación por personal AA, ¿dónde y cómo debe posicionarse el trabajador para verificar la inexistencia de fugas, según el procedimiento?", "options": {"A": "Junto al componente recién intervenido, para detectar fugas menores de forma inmediata", "B": "De manera distante, en ubicación segura y fuera de toda línea de fuego, observando el funcionamiento del sistema", "C": "Sobre el equipo, usando arnés de seguridad para mayor visibilidad", "D": "Dentro de las protecciones del equipo, ya que el bloqueo aún se mantiene activo durante la prueba"}, "correct": "B"}, {"num": 12, "text": "En la inspección visual previa a la desconexión, el trabajador detecta cantos vivos y una fuga menor en el componente. Según el procedimiento, ¿qué corresponde en este punto de la actividad?", "options": {"A": "Continuar con la desconexión de inmediato, ya que estas condiciones se resuelven en la etapa de conexión de flexibles", "B": "Registrar la deficiencia como hallazgo para la etapa de pruebas del sistema, sin detener la actividad", "C": "La inspección visual del componente busca precisamente detectar deficiencias de montaje, golpes, cantos vivos y fugas que puedan afectar la desconexión de los flexibles, por lo que estas condiciones deben evaluarse antes de continuar con la desconexión", "D": "Aplicar directamente el kit antiderrames y proseguir sin informar al supervisor"}, "correct": "C"}, {"num": 13, "text": "Dos situaciones se presentan en terreno: (1) un flexible se ubica cerca de un acople móvil del molino sin estar bloqueado; (2) una línea de lubricación se encuentra presurizada y debe desconectarse. ¿Qué controles críticos distintos aplica el procedimiento a cada caso?", "options": {"A": "En ambos casos aplica el mismo control: despresurización con válvula de venteo", "B": "Caso 1: PUE 35, requiere bloqueo y test de energía cero antes de desconectar por proximidad a piezas móviles; Caso 2: PUE 37, requiere despresurización mediante válvula de venteo y verificación con manómetro antes de desconectar", "C": "Caso 1: PUE 37, por tratarse de energía mecánica; Caso 2: PUE 35, por tratarse de presión hidráulica", "D": "Ambos casos corresponden a PUE 24, ya que implican interacción persona-equipo móvil"}, "correct": "B"}, {"num": 14, "text": "Al desconectar una línea de lubricación, el trabajador la retira y la deja apoyada en el suelo mientras continúa con la siguiente, sin cubrir sus extremos. ¿Qué desviación técnica representa esta práctica?", "options": {"A": "Ninguna, ya que la protección de terminales solo aplica a los flexibles nuevos antes de instalar", "B": "El procedimiento exige proteger cada línea retirada con film plástico o similar en ambos terminales, previo vaciado a depósito, para evitar el ingreso de contaminación; dejar la línea destapada incumple este control", "C": "Es aceptable siempre que el vaciado a depósito se realice al final de toda la desconexión", "D": "Es una desviación menor que solo afecta el aspecto estético, no el desempeño del sistema"}, "correct": "B"}, {"num": 15, "text": "Comparando las etapas de \"Desconexión de Flexible\" y \"Conexión de Flexibles\" del procedimiento, ¿cuál es la relación técnica correcta entre ambas que garantiza la trazabilidad y evita errores de montaje?", "options": {"A": "Son etapas independientes; el marcado realizado en la desconexión no tiene relación con el orden de conexión de los flexibles nuevos", "B": "El marcado de líneas realizado durante la desconexión define el orden y secuencia que debe seguirse de forma inversa durante la conexión de los flexibles nuevos, siendo la base para la revisión de apriete y orden de conexión posterior", "C": "El orden de conexión se determina únicamente por la ubicación física más accesible para el trabajador, independientemente del marcado previo", "D": "La relación solo aplica cuando el cambio involucra líneas de alimentación, no de descarga del molino"}, "correct": "B"}]}];
+
+const PASS_THRESHOLD = 70;
+const ADMIN_EMAIL = "cristian.sepulvedalorca@belray.cl";
+
+function pointsForQ(num){ return num <= 5 ? 4 : 8; }
+
+function showToast(msg, type){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + (type||'');
+  setTimeout(()=>{ t.className='toast'; }, 3200);
+}
+
+function sanitizeKey(s){
+  return (s||'').toString().trim().replace(/[\s\/\\'"]+/g,'_').slice(0,60) || 'na';
+}
+
+/* ---------------- STATE ---------------- */
+let currentTestIndex = null;
+let answers = {};
+
+/* ---------------- TAB SWITCH ---------------- */
+function switchTab(tab){
+  document.getElementById('tabTake').classList.toggle('active', tab==='take');
+  document.getElementById('tabMy').classList.toggle('active', tab==='my');
+  document.getElementById('tabAdmin').classList.toggle('active', tab==='admin');
+  document.getElementById('viewTake').style.display = tab==='take' ? '' : 'none';
+  document.getElementById('viewMy').style.display = tab==='my' ? '' : 'none';
+  document.getElementById('viewAdmin').style.display = tab==='admin' ? '' : 'none';
+  if(tab==='admin') renderAdmin();
+  if(tab==='my') renderMyIntake();
+}
+
+/* ---------------- TAKE TEST VIEW ---------------- */
+function renderIntake(){
+  window._worker = null;
+  window._completed = {};
+  currentTestIndex = null;
+  answers = {};
+  const el = document.getElementById('viewTake');
+  el.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Identificación</div>
+      <h1>Datos del trabajador</h1>
+      <p class="desc">Completa tus datos una sola vez. Luego deberás rendir las 13 pruebas; el correo con tus resultados solo se puede enviar cuando termines todas.</p>
+      <div class="row3">
+        <div><label>Nombre completo</label><input type="text" id="fNombre" placeholder="Ej: Juan Pérez Soto"></div>
+        <div><label>Rut</label><input type="text" id="fRut" placeholder="Ej: 12.345.678-9"></div>
+      </div>
+      <div class="row3">
+        <div><label>Cargo</label><input type="text" id="fCargo" placeholder="Ej: Técnico de Lubricación"></div>
+        <div></div>
+      </div>
+      <button class="primary" onclick="startSession()">Comenzar →</button>
+    </div>
+  `;
+}
+
+function startSession(){
+  const nombre = document.getElementById('fNombre').value.trim();
+  const rut = document.getElementById('fRut').value.trim();
+  const cargo = document.getElementById('fCargo').value.trim();
+  if(!nombre || !rut || !cargo){
+    showToast('Completa todos los campos antes de continuar', 'err');
+    return;
+  }
+  window._worker = { nombre, rut, cargo };
+  window._completed = {};
+  renderDashboard();
+}
+
+function renderDashboard(){
+  const el = document.getElementById('viewTake');
+  const completedCount = Object.keys(window._completed).length;
+  const allDone = completedCount === TESTS.length;
+
+  const rows = TESTS.map((t,i)=>{
+    const rec = window._completed[t.file];
+    if(rec){
+      const passed = rec.score >= PASS_THRESHOLD;
+      return `
+        <div class="q-block" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div class="q-text" style="margin-bottom:0;">${escapeHtml(t.title)}</div>
+          <span class="score-pill ${passed?'pass':'fail'}">${rec.score} pts</span>
+        </div>`;
+    }
+    return `
+      <div class="q-block" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div class="q-text" style="margin-bottom:0; color:var(--text-dim);">${escapeHtml(t.title)}</div>
+        <button class="ghost" onclick="startTest(${i})">Rendir →</button>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">${window._worker.nombre} · ${window._worker.rut} · ${window._worker.cargo}</div>
+      <h1>Progreso: ${completedCount} / ${TESTS.length} pruebas completadas</h1>
+      <p class="desc">${allDone ? 'Completaste las 13 pruebas. Ya puedes enviar tus resultados.' : 'Debes completar las 13 pruebas antes de poder enviar tus resultados por correo.'}</p>
+      ${rows}
+      <div style="margin-top:24px;">
+        ${allDone
+          ? `<button class="primary" onclick="sendFinalEmail()">✉ Enviar resultados finales por correo</button>
+             <button class="ghost" onclick="copyFinalSummary()" style="margin-left:10px;">Copiar resumen</button>`
+          : `<button class="primary" disabled title="Completa las 13 pruebas primero">✉ Enviar resultados finales por correo (${TESTS.length - completedCount} pendientes)</button>`
+        }
+      </div>
+    </div>
+  `;
+}
+
+function startTest(index){
+  currentTestIndex = index;
+  answers = {};
+  renderQuestions();
+}
+
+function renderQuestions(){
+  const test = TESTS[currentTestIndex];
+  const el = document.getElementById('viewTake');
+  const partI = test.questions.filter(q=>q.num<=5);
+  const partII = test.questions.filter(q=>q.num>5);
+
+  function qHtml(q){
+    const letters = ['A','B','C','D'];
+    let optsHtml = letters.map(L=>{
+      const val = q.options[L] || '';
+      const id = `q${q.num}_${L}`;
+      return `
+        <label class="opt" for="${id}">
+          <input type="radio" name="q${q.num}" id="${id}" value="${L}" onchange="setAnswer(${q.num}, '${L}')">
+          <span class="opt-letter">${L})</span>
+          <span class="opt-text">${escapeHtml(val)}</span>
+        </label>`;
+    }).join('');
+    return `
+      <div class="q-block">
+        <div class="q-text"><span class="q-num">${q.num}.</span>${escapeHtml(q.text)} <span class="q-points">(${pointsForQ(q.num)} pts)</span></div>
+        ${optsHtml}
+      </div>`;
+  }
+
+  el.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">${test.title}</div>
+      <h1>Prueba de conocimientos</h1>
+      <p class="desc"><strong>${window._worker.nombre}</strong> · ${window._worker.rut} · ${window._worker.cargo}</p>
+
+      <div class="part-label">Parte I · Seguridad (5 preguntas — 20 pts)</div>
+      ${partI.map(qHtml).join('')}
+
+      <div class="part-label">Parte II · Técnica (10 preguntas — 80 pts)</div>
+      ${partII.map(qHtml).join('')}
+
+      <div style="margin-top:24px; display:flex; gap:10px;">
+        <button class="ghost" onclick="renderDashboard()">← Volver al panel</button>
+        <button class="primary" id="submitBtn" onclick="submitTest()">Enviar prueba</button>
+      </div>
+    </div>
+  `;
+}
+
+function setAnswer(num, letter){
+  answers[num] = letter;
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+async function submitTest(){
+  const test = TESTS[currentTestIndex];
+  const total = test.questions.length;
+  const answered = Object.keys(answers).length;
+  if(answered < total){
+    showToast(`Faltan ${total-answered} preguntas por responder`, 'err');
+    return;
+  }
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true; btn.textContent = 'Calculando…';
+
+  let score = 0, correctCount = 0;
+  const detail = {};
+  test.questions.forEach(q=>{
+    const given = answers[q.num];
+    const correct = given === q.correct;
+    if(correct){ score += pointsForQ(q.num); correctCount++; }
+    detail[q.num] = { given, correct: q.correct, isCorrect: correct };
+  });
+
+  const record = {
+    nombre: window._worker.nombre,
+    rut: window._worker.rut,
+    cargo: window._worker.cargo,
+    procTitle: test.title,
+    procFile: test.file,
+    date: new Date().toISOString(),
+    score,
+    correctCount,
+    total,
+    detail
+  };
+
+  // Best-effort save to shared storage (only works when opened inside Claude).
+  try{
+    const key = `resp:${sanitizeKey(test.file)}:${sanitizeKey(window._worker.rut)}:${Date.now()}`;
+    await window.storage.set(key, JSON.stringify(record), true);
+  }catch(e){ /* silently ignore — expected when running as a downloaded local file */ }
+
+  window._completed[test.file] = record;
+  renderResult(record);
+}
+
+function procCode(title){
+  const m = title.match(/PO-PLB-\d+/);
+  return m ? m[0] : title;
+}
+
+function buildFinalEmail(){
+  const worker = window._worker;
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-CL') + ' ' + now.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});
+
+  const lines = TESTS.map(t=>{
+    const rec = window._completed[t.file];
+    return `${t.title}: ${rec.score} pts`;
+  });
+
+  const scores = TESTS.map(t => window._completed[t.file].score);
+  const avg = Math.round(scores.reduce((a,b)=>a+b,0) / scores.length);
+
+  const header = ['Nombre','Rut','Cargo', ...TESTS.map(t=>procCode(t.title)), 'Promedio'];
+  const values = [worker.nombre, worker.rut, worker.cargo, ...scores, avg];
+  const tableRow = header.join('\t') + '\n' + values.join('\t');
+
+  const subject = `Resultados PO-PLB — ${worker.nombre} — 13/13 pruebas`;
+  const body =
+`RESULTADOS COMPLETOS — PRUEBAS DE CONOCIMIENTO PO-PLB
+
+Nombre: ${worker.nombre}
+Rut: ${worker.rut}
+Cargo: ${worker.cargo}
+Fecha: ${fecha}
+
+Puntaje por procedimiento:
+${lines.join('\n')}
+
+Promedio general: ${avg} pts
+
+Fila lista para pegar en una planilla (selecciona esta parte, copia y pega en Excel/Sheets — cada valor cae en su propia columna):
+${tableRow}
+
+--
+Enviado automáticamente desde la app de Pruebas de Conocimiento PO-PLB.`;
+
+  return { subject, body };
+}
+
+function sendFinalEmail(){
+  const completedCount = Object.keys(window._completed).length;
+  if(completedCount < TESTS.length){
+    showToast('Debes completar las 13 pruebas antes de enviar', 'err');
+    return;
+  }
+  const { subject, body } = buildFinalEmail();
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ADMIN_EMAIL)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(gmailUrl, '_blank');
+  showToast('Se abrió Gmail con tus resultados listos para enviar', 'ok');
+}
+
+function copyFinalSummary(){
+  const { subject, body } = buildFinalEmail();
+  const text = `Para: ${ADMIN_EMAIL}\nAsunto: ${subject}\n\n${body}`;
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try{
+    document.execCommand('copy');
+    showToast('Resumen copiado al portapapeles', 'ok');
+  }catch(e){
+    showToast('No se pudo copiar automáticamente', 'err');
+  }
+  document.body.removeChild(ta);
+}
+
+function renderResult(record){
+  const el = document.getElementById('viewTake');
+  const passed = record.score >= PASS_THRESHOLD;
+  const letters=['A','B','C','D'];
+  const test = TESTS.find(t=>t.file===record.procFile);
+  window._lastRecord = record;
+
+  let reviewHtml = test.questions.map(q=>{
+    const d = record.detail[q.num];
+    const badge = d.isCorrect
+      ? `<span class="review-badge correct">Correcta</span>`
+      : `<span class="review-badge wrong">Tu respuesta: ${d.given||'—'} · Correcta: ${d.correct}</span>`;
+    return `<div class="q-block">
+      <div class="q-text"><span class="q-num">${q.num}.</span>${escapeHtml(q.text)} ${badge}</div>
+    </div>`;
+  }).join('');
+
+  const completedCount = Object.keys(window._completed).length;
+  const remaining = TESTS.length - completedCount;
+
+  el.innerHTML = `
+    <div class="card result-hero">
+      <div class="result-score ${passed?'pass':'fail'}">${record.score}</div>
+      <div class="result-label">Puntaje sobre 100 · ${record.correctCount}/${record.total} correctas</div>
+      <div class="result-label" style="margin-top:14px; color:${passed?'#3fb27f':'#e0554f'}">${passed? '✓ APROBADO' : '✕ NO APROBADO'} (umbral ${PASS_THRESHOLD} pts)</div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">${record.procTitle}</div>
+      <h2>${remaining > 0 ? `Te ${remaining===1?'falta':'faltan'} ${remaining} de ${TESTS.length} pruebas` : '¡Completaste las 13 pruebas!'}</h2>
+      <p class="desc">${remaining > 0 ? 'El correo con tus resultados se habilita recién cuando termines todas las pruebas.' : 'Ya puedes enviar tus resultados finales por correo desde el panel.'}</p>
+      <button class="primary" onclick="renderDashboard()">${remaining>0 ? 'Volver al panel →' : 'Ir a enviar resultados →'}</button>
+    </div>
+    <div class="card">
+      <h2>Detalle de respuestas — ${record.procTitle}</h2>
+      ${reviewHtml}
+      <div style="margin-top:20px;">
+        <button class="ghost" onclick="renderDashboard()">← Volver al panel</button>
+      </div>
+    </div>
+  `;
+}
+
+/* ---------------- MY RESULTS VIEW (worker) ---------------- */
+function normRut(s){
+  return (s||'').toString().toLowerCase().replace(/[^0-9k]/g,'');
+}
+
+function renderMyIntake(){
+  const el = document.getElementById('viewMy');
+  el.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Consulta personal</div>
+      <h1>Mis resultados</h1>
+      <p class="desc">Ingresa tu Rut para ver únicamente las pruebas que tú has rendido.</p>
+      <p class="desc" style="background:var(--panel-2); padding:10px 12px; border-radius:6px; border-left:3px solid var(--accent);">Nota: esta búsqueda solo encuentra resultados si la app se está usando dentro de Claude. Si descargaste el archivo y lo abriste en tu computador, tu resultado ya se envió por correo a ${ADMIN_EMAIL} — pídeselo a tu supervisor si lo necesitas.</p>
+      <label>Rut</label>
+      <input type="text" id="myRut" placeholder="Ej: 12.345.678-9">
+      <button class="primary" onclick="loadMyResults()">Buscar mis resultados →</button>
+      <div id="myResultsWrap"></div>
+    </div>
+  `;
+}
+
+async function loadMyResults(){
+  const rutInput = document.getElementById('myRut').value.trim();
+  if(!rutInput){ showToast('Ingresa tu Rut', 'err'); return; }
+  const wrap = document.getElementById('myResultsWrap');
+  wrap.innerHTML = `<div class="loading">Buscando…</div>`;
+  try{
+    const list = await window.storage.list('resp:', true);
+    const keys = (list && list.keys) ? list.keys : [];
+    const target = normRut(rutInput);
+    const results = await Promise.all(keys.map(async k=>{
+      try{
+        const r = await window.storage.get(k, true);
+        return r ? JSON.parse(r.value) : null;
+      }catch(e){ return null; }
+    }));
+    const mine = results.filter(r => r && normRut(r.rut) === target)
+      .sort((a,b)=> new Date(b.date) - new Date(a.date));
+    if(mine.length===0){
+      wrap.innerHTML = `<div class="empty-state" style="padding:30px 0;">No encontramos pruebas registradas con ese Rut.</div>`;
+      return;
+    }
+    wrap.innerHTML = `
+      <div class="part-label" style="margin-top:28px;">Pruebas rendidas (${mine.length})</div>
+      <table>
+        <thead><tr><th>Procedimiento</th><th>Puntaje</th><th>Fecha</th></tr></thead>
+        <tbody>
+          ${mine.map(r=>{
+            const passed = r.score>=PASS_THRESHOLD;
+            const d = new Date(r.date);
+            return `<tr>
+              <td>${escapeHtml(r.procTitle)}</td>
+              <td><span class="score-pill ${passed?'pass':'fail'}">${r.score} pts</span></td>
+              <td style="font-family:var(--mono); font-size:12px; color:var(--text-dim)">${d.toLocaleDateString('es-CL')}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    `;
+  }catch(e){
+    console.error(e);
+    wrap.innerHTML = `<div class="empty-state">No se pudo cargar la información. Intenta nuevamente.</div>`;
+  }
+}
+
+/* ---------------- ADMIN VIEW ---------------- */
+const ADMIN_PASSWORD = "Cristian";
+let adminAuthed = false;
+
+let adminData = [];
+let sortKey = 'date', sortDir = -1;
+
+function checkAdminPassword(){
+  const val = document.getElementById('adminPass').value;
+  if(val === ADMIN_PASSWORD){
+    adminAuthed = true;
+    renderAdmin();
+  }else{
+    showToast('Contraseña incorrecta', 'err');
+  }
+}
+
+async function renderAdmin(){
+  const el = document.getElementById('viewAdmin');
+  if(!adminAuthed){
+    el.innerHTML = `
+      <div class="card" style="max-width:420px; margin:40px auto;">
+        <div class="eyebrow">Acceso restringido</div>
+        <h1>Panel de administración</h1>
+        <p class="desc">Ingresa la contraseña para ver los resultados de todo el personal.</p>
+        <label>Contraseña</label>
+        <input type="text" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') checkAdminPassword()">
+        <button class="primary" onclick="checkAdminPassword()">Ingresar →</button>
+      </div>
+    `;
+    document.getElementById('adminPass').focus();
+    return;
+  }
+  el.innerHTML = `<div class="loading">Cargando resultados…</div>`;
+  try{
+    const list = await window.storage.list('resp:', true);
+    const keys = (list && list.keys) ? list.keys : [];
+    if(keys.length === 0){
+      el.innerHTML = `<div class="card empty-state"><div class="big">—</div>Aún no hay pruebas registradas aquí.<br>Si el archivo se está usando descargado (no dentro de Claude), los resultados están llegando por correo a <strong>${ADMIN_EMAIL}</strong> en vez de aparecer en esta tabla — revisa esa bandeja.</div>`;
+      return;
+    }
+    const results = await Promise.all(keys.map(async k=>{
+      try{
+        const r = await window.storage.get(k, true);
+        return r ? JSON.parse(r.value) : null;
+      }catch(e){ return null; }
+    }));
+    adminData = results.filter(Boolean);
+    buildAdminUI();
+  }catch(e){
+    console.error(e);
+    el.innerHTML = `<div class="card empty-state">No se pudieron cargar los resultados. <a class="linklike" onclick="renderAdmin()">Reintentar</a></div>`;
+  }
+}
+
+function buildAdminUI(){
+  const el = document.getElementById('viewAdmin');
+  const total = adminData.length;
+  const avg = total ? (adminData.reduce((s,r)=>s+r.score,0)/total).toFixed(1) : 0;
+  const passed = adminData.filter(r=>r.score>=PASS_THRESHOLD).length;
+  const uniquePeople = new Set(adminData.map(r=>r.rut)).size;
+  const procs = [...new Set(adminData.map(r=>r.procTitle))].sort();
+  const people = [...new Set(adminData.map(r=>r.nombre))].sort();
+
+  // avg by procedure for bar chart
+  const byProc = {};
+  adminData.forEach(r=>{
+    if(!byProc[r.procTitle]) byProc[r.procTitle] = [];
+    byProc[r.procTitle].push(r.score);
+  });
+  const procBars = Object.keys(byProc).sort().map(p=>{
+    const arr = byProc[p];
+    const avgP = (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1);
+    return {label:p, avg: parseFloat(avgP), n: arr.length};
+  });
+
+  el.innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Pruebas rendidas</div></div>
+      <div class="stat-card"><div class="stat-num">${uniquePeople}</div><div class="stat-label">Trabajadores evaluados</div></div>
+      <div class="stat-card"><div class="stat-num">${avg}</div><div class="stat-label">Puntaje promedio</div></div>
+      <div class="stat-card"><div class="stat-num">${total? Math.round(passed/total*100):0}%</div><div class="stat-label">Tasa de aprobación</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Promedio por procedimiento</h2>
+      ${procBars.map(b=>`
+        <div class="bar-row">
+          <div class="bar-label" title="${escapeHtml(b.label)}">${escapeHtml(b.label)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${b.avg}%; background:${b.avg>=PASS_THRESHOLD?'#3fb27f':'#e0554f'}"></div></div>
+          <div class="bar-val">${b.avg} (n=${b.n})</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <h2>Registro de resultados</h2>
+      <div class="filters">
+        <select id="filterProc" onchange="applyFilters()">
+          <option value="">Todos los procedimientos</option>
+          ${procs.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('')}
+        </select>
+        <select id="filterPerson" onchange="applyFilters()">
+          <option value="">Todos los trabajadores</option>
+          ${people.map(p=>`<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('')}
+        </select>
+        <button class="ghost" onclick="exportCSV()">Exportar CSV</button>
+        <button class="ghost" onclick="renderAdmin()">↻ Actualizar</button>
+        <button class="ghost" onclick="adminAuthed=false; renderAdmin();">Cerrar sesión</button>
+      </div>
+      <div id="tableWrap"></div>
+    </div>
+  `;
+  renderTable(adminData);
+}
+
+function applyFilters(){
+  const proc = document.getElementById('filterProc').value;
+  const person = document.getElementById('filterPerson').value;
+  let data = adminData;
+  if(proc) data = data.filter(r=>r.procTitle===proc);
+  if(person) data = data.filter(r=>r.nombre===person);
+  renderTable(data);
+}
+
+function sortBy(key){
+  if(sortKey===key){ sortDir *= -1; } else { sortKey=key; sortDir=1; }
+  applyFilters();
+}
+
+function renderTable(data){
+  const sorted = [...data].sort((a,b)=>{
+    let av=a[sortKey], bv=b[sortKey];
+    if(sortKey==='date'){ av=new Date(av).getTime(); bv=new Date(bv).getTime(); }
+    if(typeof av==='string') av=av.toLowerCase();
+    if(typeof bv==='string') bv=bv.toLowerCase();
+    if(av<bv) return -1*sortDir;
+    if(av>bv) return 1*sortDir;
+    return 0;
+  });
+  const wrap = document.getElementById('tableWrap');
+  if(sorted.length===0){
+    wrap.innerHTML = `<div class="empty-state">No hay resultados con estos filtros.</div>`;
+    return;
+  }
+  wrap.innerHTML = `
+    <table>
+      <thead><tr>
+        <th onclick="sortBy('nombre')">Nombre</th>
+        <th onclick="sortBy('rut')">Rut</th>
+        <th onclick="sortBy('cargo')">Cargo</th>
+        <th onclick="sortBy('procTitle')">Procedimiento</th>
+        <th onclick="sortBy('score')">Puntaje</th>
+        <th onclick="sortBy('date')">Fecha</th>
+      </tr></thead>
+      <tbody>
+        ${sorted.map(r=>{
+          const passed = r.score>=PASS_THRESHOLD;
+          const d = new Date(r.date);
+          return `<tr>
+            <td>${escapeHtml(r.nombre)}</td>
+            <td style="font-family:var(--mono)">${escapeHtml(r.rut)}</td>
+            <td>${escapeHtml(r.cargo)}</td>
+            <td>${escapeHtml(r.procTitle)}</td>
+            <td><span class="score-pill ${passed?'pass':'fail'}">${r.score} pts</span></td>
+            <td style="font-family:var(--mono); font-size:12px; color:var(--text-dim)">${d.toLocaleDateString('es-CL')} ${d.toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'})}</td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function exportCSV(){
+  if(adminData.length===0){ showToast('No hay datos para exportar', 'err'); return; }
+  const rows = [['Nombre','Rut','Cargo','Procedimiento','Puntaje','Correctas','Total','Aprobado','Fecha']];
+  adminData.forEach(r=>{
+    rows.push([r.nombre, r.rut, r.cargo, r.procTitle, r.score, r.correctCount, r.total, r.score>=PASS_THRESHOLD?'Sí':'No', new Date(r.date).toLocaleString('es-CL')]);
+  });
+  const csv = rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'resultados_pruebas_PO-PLB.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ---------------- INIT ---------------- */
+renderIntake();
+</script>
+</body>
+</html>
